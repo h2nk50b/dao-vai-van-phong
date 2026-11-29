@@ -1,7 +1,8 @@
 // Giọng nói nhân vật: (1) file thu sẵn trong voice/ nếu có, (2) giọng đọc tiếng Việt của trình duyệt, (3) giọng "ú ớ" nếu máy không có tiếng Việt.
 import * as audio from './audio.js';
+import * as lip from './lipsync.js';
 const synth=typeof speechSynthesis!='undefined'?speechSynthesis:null;
-let voices=[],mode='auto',manifest={boss:{},me:{}},sid=0,curRes=null,curAudio=null,timer=0;
+let voices=[],mode='auto',manifest={boss:{},me:{}},sid=0,curRes=null,curAudio=null,timer=0,stopLip=null;
 try{mode=localStorage.getItem('dvvp_voice')||'auto'}catch(e){}
 export function init(){
  if(synth){const l=()=>{voices=synth.getVoices()||[]};l();synth.onvoiceschanged=l}
@@ -19,24 +20,28 @@ export function cycle(){
 export function stop(){
  sid++;if(synth)try{synth.cancel()}catch(e){}
  if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}
- clearTimeout(timer);const r=curRes;curRes=null;if(r)r();
+ clearTimeout(timer);if(stopLip){stopLip();stopLip=null}const r=curRes;curRes=null;if(r)r();
 }
-export function speak(who,text,mouth=()=>{}){
+export function speak(who,text,mouth=()=>{},viseme=()=>{}){
  return new Promise(res=>{
   const m=getMode();if(m=='off'){res();return}
-  const my=++sid;curRes=res;
-  const done=()=>{if(my===sid){mouth(false,who);curRes=null}res()};
+  const my=++sid;curRes=res;audio.voicePan(who);
+  const alive=()=>my===sid;
+  const done=()=>{if(my===sid){if(stopLip){stopLip();stopLip=null}viseme('rest',who);mouth(false,who);curRes=null}res()};
   if(/\(/.test(text))audio.sfx('sigh');
   const clean=text.replace(/\([^)]*\)/g,' ').replace(/\.{2,}/g,', ').trim();
   const f=manifest[who]&&manifest[who][text];
-  if(f){const a=new Audio('voice/'+f);curAudio=a;a.onplay=()=>{if(my===sid)mouth(true,who)};a.onended=a.onerror=done;a.play().catch(done);return}
+  const startLip=ms=>{if(stopLip)stopLip();stopLip=lip.play(lip.timeline(clean,ms),v=>viseme(v,who),alive)};
+  if(f){const a=new Audio('voice/'+f);curAudio=a;a.onplay=()=>{if(alive()){mouth(true,who);startLip(isFinite(a.duration)&&a.duration>0?a.duration*1000:lip.estimate(clean))}};a.onended=a.onerror=done;a.play().catch(done);return}
   if(m=='tts'&&synth&&hasVN()&&clean){
    const L=vi(),u=new SpeechSynthesisUtterance(clean);
    u.lang='vi-VN';u.voice=(who=='me'&&L[1])?L[1]:(who=='narr'&&L[2])?L[2]:L[0];u.pitch={boss:1.3,me:.7,narr:1}[who]||1;u.rate={boss:1.05,me:.95,narr:.98}[who]||1;
-   u.onstart=()=>{if(my===sid)mouth(true,who)};u.onend=u.onerror=done;
-   synth.speak(u);timer=setTimeout(done,9000);return;
+   u.onstart=()=>{if(alive()){mouth(true,who);startLip(lip.estimate(clean,u.rate))}};u.onend=u.onerror=done;
+   synth.speak(u);timer=setTimeout(done,12000);return;
   }
-  const d=audio.babble(who,Math.max(2,clean.split(/\s+/).length));
-  mouth(true,who);timer=setTimeout(done,d);
+  const ms=Math.max(700,clean.split(/\s+/).filter(Boolean).length*230);
+  mouth(true,who);if(stopLip)stopLip();
+  stopLip=lip.play(lip.timeline(clean,ms),v=>{viseme(v,who);audio.vowel(v,who)},alive);
+  timer=setTimeout(done,ms+150);
  });
 }

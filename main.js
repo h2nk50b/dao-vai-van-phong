@@ -1,5 +1,5 @@
 import {OPT,LAB,ROLES,POOL,OKS,MAD,LEAVE,DAYS,SCHEDULE,BYE} from './data.js';
-import {av,parse,esc} from './avatar.js';
+import {av,parse,esc,gaze} from './avatar.js';
 import {scene,stfx,deskfront} from './scene.js';
 import {EVENTS} from './events.js';
 import * as audio from './audio.js';
@@ -45,7 +45,7 @@ function start(fresh=true){
  S.me.name=S.me.name||'Bạn';S.boss.name=S.boss.name||'Hùng';
  G=Object.assign(NEWG(),fresh?{}:(loadGame()||{}));
  const bars=`<div class="bar"><b>Sức lực</b><i><u id="b1" style="background:#2e9e5b"></u></i></div><div class="bar"><b>Độ bực</b><i><u id="b2" style="background:#d6322f"></u></i></div><div class="bar"><b id="tm">Giờ</b><i><u id="b3" style="background:#3b73c4"></u></i></div><div class="bar"><b>Trung thành</b><i><u id="b4" style="background:#e8b93a"></u></i></div><div class="bar"><b>Lương tâm</b><i><u id="b5" style="background:#8a5fd1"></u></i></div>`;
- const tools=`<div class="tools"><button class="chip" id="snd" onclick="tgl('sfx')"></button><button class="chip" id="mus" onclick="tgl('mus')"></button><button class="chip" id="vox" onclick="tglVox()"></button><button class="chip" id="tst" onclick="testSound()">Thử loa</button></div>`;
+ const tools=`<div class="tools"><button class="chip" id="snd" onclick="tgl('sfx')"></button><button class="chip" id="mus" onclick="tgl('mus')"></button><button class="chip" id="vox" onclick="tglVox()"></button><button class="chip" id="tst" onclick="testSound()">Thử loa</button><button class="chip" onclick="openSettings()">Cài đặt âm</button></div>`;
  const hot=Object.keys(HOT).map(k=>`<button style="left:${HOT[k]}%" data-st="${k}" data-l="${ST_NAME[k]}" aria-label="${ST_NAME[k]}: giao việc nhanh"></button>`).join('');
  $('#app').innerHTML=`<div class="hud">${bars}${tools}</div><p class="stats" id="st"></p>
  <div class="stage wide" id="stg"><div class="scene" id="sc"></div>${stfx()}<div class="hot" id="hot">${hot}</div>
@@ -55,8 +55,9 @@ function start(fresh=true){
  <div class="panel"><h2>${esc(S.me.name)} ${S.role} giao việc hôm nay</h2><div class="banner" id="bn"></div><div class="notes" id="notes"></div><p class="hint">Mẹo: chạm vào nhân vật để trêu, chạm vào máy móc để giao việc nhanh, hoặc kéo giấy nhớ thả vào sếp cũ.</p>
  <button class="go alt" style="margin:0 6px 12px 0;font-size:15px;padding:8px 14px" onclick="lie()">Vẽ bánh: hứa thăng chức</button><button class="go alt" style="margin:0 0 12px;font-size:15px;padding:8px 14px" onclick="rest()">Cho nghỉ 5 phút</button><button class="go alt" style="margin:0 0 12px 6px;font-size:15px;padding:8px 14px" onclick="menu()">Về menu</button>
  <div class="log" id="log" role="log"></div></div><div id="m"></div>`;
- busy=false;sceneKey='';carry=null;cid++;fx.mount($('#stg'));syncAudio();audio.music(true);
- $('#me').innerHTML=av(S.me,'ok');
+ busy=false;sceneKey='';carry=null;cid++;fx.mount($('#stg'));fx.ambient(true);syncAudio();audio.music(true);audio.ambience(true,G.hour);
+ $('#me').innerHTML=av(S.me,'ok');gaze($('#me svg'),-1.2,0);clearInterval(gzT);gzT=setInterval(idleGaze,2600);
+ $('#stg').onpointermove=e=>{const r=$('#stg').getBoundingClientRect(),s=$('#stg').style;s.setProperty('--px',(((e.clientX-r.left)/r.width-.5)*2).toFixed(2));s.setProperty('--py',(((e.clientY-r.top)/r.height-.5)*2).toFixed(2))};
  deal();draw('ok');$('#av').onclick=poke;bindNotes();$('#hot').onclick=e=>{const b=e.target.closest('button');if(b)quick(b.dataset.st)};
  log(fresh?`${S.boss.name} đã nhận bàn ở góc khuất cạnh nhà vệ sinh.`:'Tiếp tục ca làm việc đang dở.');
  setTimeout(()=>{syncAudio();if(voice.getMode()=='babble'&&!voice.hasVN())log('Máy chưa có giọng tiếng Việt nên nhân vật đang nói "ú ớ". Hãy thêm giọng tiếng Việt trong phần cài đặt Văn bản sang giọng nói (tùy máy) để nghe nói thật.',1)},900);
@@ -71,11 +72,11 @@ function deal(){
 }
 function mood(){return G.mad>=90?'cry':G.mad>=65?'angry':G.en<30?'tired':'ok'}
 function renderEmp(m){
- $('#av').innerHTML=av(S.boss,m||mood(),carry);
- const s=$('#av svg');if(s&&talking)s.classList.add('talking');
+ $('#av').innerHTML=av(S.boss,m||expr||mood(),carry);
+ const s=$('#av svg');if(s){if(talking)s.classList.add('talking');s.setAttribute('data-v',visNow);gaze(s,gz[0],gz[1])}
 }
 function draw(m){
- saveGame(G);audio.setMood(m||mood());
+ saveGame(G);audio.setMood(m||mood());audio.setHour(G.hour);
  const k=G.hour+'|'+G.td;if(k!==sceneKey){sceneKey=k;$('#sc').innerHTML=scene(G.hour,G.td)}
  renderEmp(m);$('#tg').textContent='Nhân viên '+S.boss.name;
  $('#b1').style.width=G.en+'%';$('#b2').style.width=G.mad+'%';$('#b3').style.width=((G.hour-8)/9*100)+'%';$('#b4').style.width=G.loy+'%';$('#b5').style.width=G.con+'%';$('#tm').textContent='Giờ: '+G.hour+':00';
@@ -85,6 +86,11 @@ function draw(m){
 }
 
 // ---- Hội thoại có giọng nói (một "băng" duy nhất: câu mới cắt câu cũ) ----
+let visNow='rest',expr=null,gz=[1.3,-.2],emoT=0,gzT=0;
+function setViseme(v,who){const el=who=='boss'?$('#av svg'):who=='me'?$('#me svg'):null;if(el)el.setAttribute('data-v',v);if(who=='boss')visNow=v}
+function setGaze(dx,dy){gz=[dx,dy];gaze($('#av svg'),dx,dy)}
+function emote(name,ms=1600){expr=name;renderEmp();clearTimeout(emoT);emoT=setTimeout(()=>{expr=null;renderEmp()},ms)}
+function idleGaze(){if(!G)return;setGaze(1.3+(Math.random()-.5)*1.6,(Math.random()-.5)*1.1);gaze($('#me svg'),-1.2+(Math.random()-.5)*1.6,(Math.random()-.5)*1)}
 function setMouth(on,who){
  const el=who=='boss'?$('#av svg'):who=='me'?$('#me svg'):null;
  if(who=='boss')talking=on;if(el)el.classList.toggle('talking',on);
@@ -97,7 +103,7 @@ async function dialog(L,bubble=true){
  const id=++seq;voice.stop();setMouth(false,'boss');setMouth(false,'me');
  for(const [who,t,quiet] of L){
   if(id!==seq)return;if(bubble)setBubble(who,t);
-  if(!quiet)await voice.speak(who,t,setMouth);
+  if(!quiet)await voice.speak(who,t,setMouth,setViseme);
  }
 }
 function hush(){seq++;voice.stop();setMouth(false,'boss');setMouth(false,'me')}
@@ -120,7 +126,7 @@ async function walk(name,id,o={}){
  if(Math.abs(dx)<1.5){e.classList.remove('walking');return true}
  const ms=Math.abs(dx)/(o.slow?20:36)*1000;
  $('#av').classList.toggle('flip',dx<0);
- e.classList.add('walking');void e.offsetWidth;e.style.transition=`left ${ms}ms linear`;e.style.left=to+'%';audio.steps(ms);
+ e.classList.add('walking');void e.offsetWidth;e.style.transition=`left ${ms}ms linear`;e.style.left=to+'%';audio.steps(ms,from,to);
  await sleep(ms);
  if(id!==cid)return false;
  e.classList.remove('walking');$('#av').classList.remove('flip');at=name;return true;
@@ -130,12 +136,12 @@ async function choreo(t,line,broke){
  const id=++cid,st=stOf(t),A=ACT[st];
  carry=null;renderEmp();
  if(!await walk(st,id))return false;
- fxOn(st,true);audio.sfx(A.sfx);await sleep(A.ms);fxOn(st,false);
+ fxOn(st,true);audio.setPan((HOT[st]-50)/55);audio.sfx(A.sfx);await sleep(A.ms);fxOn(st,false);
  if(id!==cid)return false;
  if(broke){breakFx();carry=null;if(line)say(line)}else carry=A.carry;
  renderEmp();
  if(!await walk('boss',id))return false;
- audio.sfx('deliver');wob();carry=null;renderEmp();
+ audio.setPan((POS.boss-50)/55);audio.sfx('deliver');audio.sfx('paper');wob();carry=null;renderEmp();
  say(broke?'Em xin lỗi sếp, em sẽ đền ạ...':line);
  await sleep(1200);if(id!==cid)return false;
  if(!await walk('desk',id,{slow:G.en<30}))return false;
@@ -144,7 +150,7 @@ async function choreo(t,line,broke){
 async function arriveWork(){
  const id=++cid,e=$('#emp');carry=null;renderEmp();
  e.style.transition='none';e.style.left=POS.door+'%';e.classList.remove('gone');at='door';
- fxOn('door',true);audio.sfx('door');await sleep(500);fxOn('door',false);
+ fxOn('door',true);audio.setPan(-.85);audio.sfx('door');await sleep(500);fxOn('door',false);
  await walk('desk',id);
 }
 async function leaveWork(){
@@ -163,7 +169,7 @@ function actTask(t){
  const lo=G.loy<25?2:G.loy>=75?-2:0,cr=x.b>=16?1:0;
  G.en=clamp(G.en-x.e);G.mad=clamp(G.mad+x.b+lo);G.pow+=x.p;G.td++;G.gap++;G.hour=Math.min(17,G.hour+x.h);
  G.loy=clamp(G.loy-(x.b>=14?1:0));G.con=clamp(G.con-cr);
- giveFx();say(`${S.boss.name}, ${lf(t[0])}.`,'me');log(`[${h0}h] Giao: ${t[0]}.`);
+ setGaze(1.3,-.2);giveFx();say(`${S.boss.name}, ${lf(t[0])}.`,'me');log(`[${h0}h] Giao: ${t[0]}.`);
  held=null;let broke=false;
  if(Math.random()<t[4]*(1.3-.6*G.loy/100)){const c=(2+Math.floor(Math.random()*8))*50000;G.broke++;G.money+=c;G.bud+=c;broke=true;
   log(`Choang! ${S.boss.name} làm vỡ ${t[1]}. Trừ lương ${c.toLocaleString('vi-VN')}đ.`,1);hold('Á! Em không cố ý đâu ạ!')}
@@ -174,8 +180,8 @@ function actTask(t){
 }
 function sched(){for(const ev of SCHEDULE[wd()]||[]){const k=G.day+':'+ev.h;if(!G.fired.includes(k)&&G.hour>=ev.h){G.fired.push(k);G.en=clamp(G.en+ev.e);G.mad=clamp(G.mad+ev.m);G.pow+=ev.p;log(`[${ev.h}h] ${ev.t}`,1);hold(ev.say)}}}
 function after(){if(G.mad>=100){resign();return}if(G.hour>=17){endDay();return}if(!maybeEvent())deal()}
-function lie(){if(!G||busy)return;audio.sfx('lie');G.lies++;G.mad=Math.max(0,G.mad-30);G.loy=clamp(G.loy+(G.lies>5?-3:2));G.con=clamp(G.con-3);log('Bạn hứa: "Tháng sau anh được thăng chức." Không có thật.');say('Cố gắng lên, tháng sau tôi sẽ đề bạt anh.','me');say('Thật không ạ? Em tin sếp!');draw()}
-function rest(){if(!G||busy)return;audio.sfx('relief');G.en=Math.min(100,G.en+30);G.pow=Math.max(0,G.pow-10);G.loy=clamp(G.loy+2);G.con=clamp(G.con+2);log('Cho nghỉ 5 phút. Quyền lực -10 vì quá nhân từ.');say('Nghỉ năm phút đi, đừng nói tôi không nhân từ.','me');say('Cảm ơn sếp... nhưng chỉ 5 phút thôi à?');draw()}
+function lie(){if(!G||busy)return;audio.sfx('lie');G.lies++;G.mad=Math.max(0,G.mad-30);G.loy=clamp(G.loy+(G.lies>5?-3:2));G.con=clamp(G.con-3);log('Bạn hứa: "Tháng sau anh được thăng chức." Không có thật.');say('Cố gắng lên, tháng sau tôi sẽ đề bạt anh.','me');say('Thật không ạ? Em tin sếp!');draw();emote('smile',2200)}
+function rest(){if(!G||busy)return;audio.sfx('relief');G.en=Math.min(100,G.en+30);G.pow=Math.max(0,G.pow-10);G.loy=clamp(G.loy+2);G.con=clamp(G.con+2);log('Cho nghỉ 5 phút. Quyền lực -10 vì quá nhân từ.');say('Nghỉ năm phút đi, đừng nói tôi không nhân từ.','me');say('Cảm ơn sếp... nhưng chỉ 5 phút thôi à?');draw();emote('smile',1800)}
 
 // ---- Hết ngày / sang ngày ----
 let byeLine='';
@@ -227,14 +233,14 @@ function pickEv(i){
  const delta=Object.entries(f).map(([k,v])=>nm[k]+' '+(v>0?'+':'')+(k=='bud'?v.toLocaleString('vi-VN')+'đ':v)).join(' · ');
  $('#m').innerHTML=`<div class="modal sheet"><div class="paper"><h2>${esc(fill(CUR.t))}</h2><p><b>Quyết định của bạn:</b> ${esc(fill(c[0]))}</p><p>${esc(res)}</p>${delta?`<p class="delta">${esc(delta)}</p>`:''}<button class="go" onclick="contEv()">Tiếp tục</button></div></div>`;
  dialog([['me',fill(c[0])],['narr',res]],false);
- draw();
+ draw();if((f.loy||0)>0||(f.mad||0)<0)emote('smile',2500);else if((f.mad||0)>8)emote('angry',2500);
 }
 function contEv(){hush();busy=false;$('#m').innerHTML='';if(G.mad>=100){resign();return}if(G.hour>=17){endDay();return}deal()}
 
 // ---- Hiệu ứng và âm thanh gắn vào game ----
 function center(){const a=$('#av').getBoundingClientRect(),s=$('#stg').getBoundingClientRect();return[a.left+a.width/2-s.left,a.top+a.height*.6-s.top]}
 function giveFx(){audio.sfx('give');const[x,y]=center();fx.emit('paper',x,y-40,8)}
-function breakFx(){audio.sfx('break');const[x,y]=center();fx.emit('shard',x,y,18);fx.shake($('#stg'))}
+function breakFx(){audio.sfx('break');audio.sfx('gasp');emote('shock',1400);const[x,y]=center();fx.emit('shard',x,y,18);fx.shake($('#stg'))}
 function syncAudio(){const vm=voice.getMode();$('#vox').textContent='Giọng: '+(vm=='tts'?'Nói thật':vm=='babble'?'Ú ớ':'Tắt');const p=audio.prefs();$('#snd').textContent='Âm thanh: '+(p.sfx?'Bật':'Tắt');$('#mus').textContent='Nhạc: '+(p.mus?'Bật':'Tắt')}
 function testSound(){audio.unlock();audio.test();const s=audio.status();log(s=='running'?'Đang phát tiếng thử. Nếu vẫn không nghe: tăng âm lượng phương tiện (media), tắt chế độ im lặng của iPhone, hoặc thử trình duyệt khác.':'Âm thanh chưa bật (trạng thái: '+s+'). Hãy chạm vào màn hình rồi bấm Thử loa lần nữa.',s!='running')}
 function tglVox(){voice.cycle();syncAudio();audio.sfx('click')}
@@ -256,7 +262,7 @@ function poke(e){
  if(busy||!G||Date.now()-lastPoke<350)return;lastPoke=Date.now();
  const a=$('#av'),r=a.getBoundingClientRect(),f=(e.clientY-r.top)/r.height,key=f<.32?'head':f<.75?'body':'legs',z=POKE[key];
  G.mad=clamp(G.mad+(z.mad||0));G.loy=clamp(G.loy+(z.loy||0));G.con=clamp(G.con+(z.con||0));G.en=clamp(G.en+(z.en||0));
- audio.sfx('poke-'+key);{const s=$('#stg').getBoundingClientRect();fx.emit('spark',e.clientX-s.left,e.clientY-s.top,8)}say(rnd(z.l));floatTxt(z.t,e.clientX,e.clientY);
+ audio.sfx('poke-'+key);{const s=$('#stg').getBoundingClientRect();fx.emit('spark',e.clientX-s.left,e.clientY-s.top,8)}emote(key=='body'?'smile':'shock',key=='body'?1500:800);say(rnd(z.l));floatTxt(z.t,e.clientX,e.clientY);
  a.classList.add('poke');setTimeout(()=>a.classList.remove('poke'),400);
  draw();if(G.mad>=100)resign();
 }
@@ -288,7 +294,7 @@ function bindNotes(){
 let reasonNow='';
 async function resign(){
  busy=true;const id=++cid;carry='letter';draw('cry');
- audio.sfx('resign');fx.flash($('#stg'));fx.shake($('#stg'),300);
+ audio.sfx('resign');audio.sfx('sob');fx.flash($('#stg'));fx.shake($('#stg'),300);
  say('Sếp ơi... em có chuyện muốn trình...');
  if(!await walk('boss',id,{slow:true}))return;
  reasonNow=rnd(LEAVE);
@@ -308,15 +314,21 @@ async function rej(){
 function finishRej(){
  rejB=false;G.rej++;G.loy=clamp(G.loy-4);G.con=clamp(G.con-3);G.mad=55;G.en=Math.max(15,G.en-10);G.pow+=40;busy=false;$('#m').innerHTML='';
  log(`Bạn xé đơn xin nghỉ việc lần thứ ${G.rej}. Tăng KPI cho ${S.boss.name}.`,1);
- const id=++cid;carry=null;draw();deal();say('...Dạ vâng. Em hiểu rồi ạ.');
+ const id=++cid;carry=null;draw();deal();audio.sfx('sniff');audio.sfx('sigh');emote('cry',2200);say('...Dạ vâng. Em hiểu rồi ạ.');
  walk('desk',id,{slow:true}).then(ok=>{if(ok)check()});
 }
 
+function openSettings(){
+ if(busy||!G)return;const p=audio.prefs(),row=(k,l)=>`<label class="rng">${l}<input type="range" min="0" max="1" step="0.05" value="${p[k]}" oninput="setVol('${k}',this.value)"></label>`;
+ $('#m').innerHTML=`<div class="modal sheet"><div class="paper"><h2>CÀI ĐẶT ÂM THANH</h2>${row('vMus','Nhạc nền')}${row('vSfx','Hiệu ứng')}${row('vVoc','Giọng nói')}${row('vAmb','Tiếng nền văn phòng')}<button class="go" style="font-size:16px" onclick="closeSettings()">Xong</button></div></div>`;
+}
+function setVol(k,v){audio.setVol(k,+v)}
+function closeSettings(){$('#m').innerHTML=''}
 function randomize(){const o=S[S.tab];for(const k of Object.keys(OPT)){const a=OPT[k];o[k]=a[Math.floor(Math.random()*a.length)][1]}setup()}
-function menu(){cid++;hush();audio.music(false);busy=false;$('#m')&&($('#m').innerHTML='');setup()}
+function menu(){cid++;hush();audio.music(false);audio.ambience(false);fx.ambient(false);clearInterval(gzT);busy=false;$('#m')&&($('#m').innerHTML='');setup()}
 function wipe(){if(confirm('Xóa nhân vật và ca làm việc đã lưu?')){clearAll();location.reload()}}
 function setName(v){S[S.tab].name=v;saveChar()}
-Object.assign(window,{testSound,tglVox,tgl,pickEv,contEv,nextDay,menu,wipe,randomize,S,setup,tab,pick,applyDesc,setName,start,act,lie,rest,rej,ok});
+Object.assign(window,{openSettings,setVol,closeSettings,testSound,tglVox,tgl,pickEv,contEv,nextDay,menu,wipe,randomize,S,setup,tab,pick,applyDesc,setName,start,act,lie,rest,rej,ok});
 voice.init();
 if(typeof addEventListener=='function')audio.autoUnlock();
 loadChar();setup();

@@ -33,3 +33,9 @@ Dùng giọng thu sẵn: bỏ file âm thanh vào thư mục voice/ rồi khai b
 
 ## Diễn xuất (v0.15)
 Sân khấu rộng 2:1: nhân viên đi lại giữa cửa, bàn, máy pha cà phê, máy photo, tủ hồ sơ, bàn sếp; mỗi trạm có hiệu ứng riêng (scene.js: stfx). Chạm vào máy móc để giao việc nhanh. Sự kiện, đơn nghỉ việc và quyết định của sếp đều được đọc thành tiếng (người dẫn chuyện, sếp mới, sếp cũ có giọng khác nhau).
+
+## v0.16: khuôn mặt, ánh sáng, âm thanh
+- avatar.js: da/tóc/áo có đổ bóng; mắt có mí, tròng nhìn theo hướng (gaze), chớp ngẫu nhiên; lông mày theo cảm xúc (ok, smile, tired, angry, cry, shock); miệng có 8 khẩu hình (rest, A, E, I, O, U, M, F).
+- lipsync.js: đổi câu tiếng Việt thành chuỗi khẩu hình theo nguyên âm, chạy cùng lúc với giọng nói.
+- scene.js: bóng đổ, chùm sáng cửa sổ, ánh sáng đổi theo giờ, tối góc, kim giây, cây đung đưa; fx.js: bụi bay trong chùm sáng.
+- audio.js: các kênh riêng (hiệu ứng, giọng, môi trường, nhạc), vang phòng, định vị trái/phải theo vị trí nhân vật, hơn 30 hiệu ứng có biến thể, tiếng nền văn phòng theo giờ, giọng ú ớ theo nguyên âm.
