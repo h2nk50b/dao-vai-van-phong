@@ -1,7 +1,7 @@
 // Vẽ nhân vật SVG nhiều lớp (hoạt hình phẳng, viền đậm). Nhóm .bd = thân, .hd = đầu, .eyes = mắt để làm hoạt ảnh bằng CSS.
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dk=(c,f=.14)=>{const n=parseInt(c.slice(1),16);return '#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*(1-f)).toString(16).padStart(2,'0')).join('')};
-export function av(o,mood){
+export function av(o,mood,carry=null){
  const bw=[24,32,46][o.body],sc=[.88,1,1.1][o.h],sk=o.skin||'#f1c9a0',sd=dk(sk),L='#1b2a41',hr=o.hair,tp=o.top||0,hs=o.hs;
  const S=(w=2.4,c=L)=>`stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`,sw=S();
  const X=60-bw,lw=bw*.45;
@@ -27,19 +27,26 @@ export function av(o,mood){
  let neck=`<path d="M51 70L60 83L69 70Z" fill="#fff" ${sw}/>`;
  if(tp==1)neck=`<path d="M51 70Q60 84 69 70Z" fill="${sd}" ${sw}/>`;
  if(tp==2)neck=`<path d="M51 70L60 100L69 70Z" fill="#fff" ${sw}/><path d="M51 70L58 104L44 88Z" fill="${dk(o.shirt,.25)}" ${sw}/><path d="M69 70L62 104L76 88Z" fill="${dk(o.shirt,.25)}" ${sw}/>`;
+ const cx0=60+bw*.3,hand=`<circle cx="${cx0+9}" cy="118" r="5" fill="${sk}" ${sw}/>`;
+ const itm=({
+  cup:`<g transform="translate(${cx0} 112)"><path d="M-7 -10h14l-2.5 16h-9z" fill="#fff" ${sw}/><path d="M7 -6q7 2 0 9" fill="none" ${sw}/><path d="M-3 -13q-3-5 0-9M3 -13q-3-5 0-9" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/></g>${hand}`,
+  paper:`<g transform="translate(${cx0} 110) rotate(-8)"><rect x="-11" y="-14" width="22" height="28" fill="#fff" ${sw}/><path d="M-6 -6h12M-6 0h12M-6 6h8" stroke="#9fb3b8" stroke-width="1.6"/></g>${hand}`,
+  box:`<g transform="translate(${cx0} 114)"><rect x="-13" y="-12" width="26" height="24" fill="#c9a06b" ${sw}/><path d="M-13 -4h26" stroke="#8a6a3a" stroke-width="2"/></g>${hand}`,
+  letter:`<g transform="translate(${cx0} 112) rotate(-6)"><rect x="-10" y="-13" width="20" height="26" fill="#fffef6" ${sw}/><circle cx="0" cy="2" r="4" fill="#d6322f"/></g>${hand}`
+ })[carry]||'';
  const gl=o.gl?`<g fill="#fff" fill-opacity=".3" stroke="${L}" stroke-width="2.2"><circle cx="52" cy="47" r="8"/><circle cx="68" cy="47" r="8"/><path d="M44 46L39 45M76 46L81 45" fill="none" stroke-linecap="round"/></g>`:'';
- return `<svg viewBox="0 0 120 200" class="m-${mood}" role="img" aria-label="Nhân vật ${esc(o.name||'')}"><g transform="translate(60 196) scale(${sc}) translate(-60 -196)">
+ return `<svg viewBox="0 0 120 200" class="m-${mood}${carry?' hold':''}" role="img" aria-label="Nhân vật ${esc(o.name||'')}"><g transform="translate(60 196) scale(${sc}) translate(-60 -196)">
  <ellipse cx="60" cy="194" rx="${bw+16}" ry="5" fill="#000" opacity=".2"/><g class="fig">
  <g class="bd">
- <rect x="${60-bw*.5}" y="136" width="${lw}" height="54" rx="3" fill="#2b3350" ${sw}/><rect x="${60+bw*.05}" y="136" width="${lw}" height="54" rx="3" fill="#2b3350" ${sw}/>
- <ellipse cx="${60-bw*.5+lw/2-1}" cy="191" rx="${lw/2+5}" ry="5" fill="#15151c" ${sw}/><ellipse cx="${60+bw*.05+lw/2+1}" cy="191" rx="${lw/2+5}" ry="5" fill="#15151c" ${sw}/>
+ <g class="legL"><rect x="${60-bw*.5}" y="136" width="${lw}" height="54" rx="3" fill="#2b3350" ${sw}/><ellipse cx="${60-bw*.5+lw/2-1}" cy="191" rx="${lw/2+5}" ry="5" fill="#15151c" ${sw}/></g>
+ <g class="legR"><rect x="${60+bw*.05}" y="136" width="${lw}" height="54" rx="3" fill="#2b3350" ${sw}/><ellipse cx="${60+bw*.05+lw/2+1}" cy="191" rx="${lw/2+5}" ry="5" fill="#15151c" ${sw}/></g>
  <rect x="54" y="60" width="12" height="16" fill="${sd}" ${sw}/>
- <rect x="${X-10}" y="74" width="12" height="50" rx="6" fill="${o.shirt}" ${sw}/><circle cx="${X-4}" cy="128" r="6" fill="${sk}" ${sw}/>
- <rect x="${60+bw-2}" y="74" width="12" height="50" rx="6" fill="${o.shirt}" ${sw}/><circle cx="${60+bw+4}" cy="128" r="6" fill="${sk}" ${sw}/>
+ <g class="armL"><rect x="${X-10}" y="74" width="12" height="50" rx="6" fill="${o.shirt}" ${sw}/><circle cx="${X-4}" cy="128" r="6" fill="${sk}" ${sw}/></g>
+ <g class="armR"><rect x="${60+bw-2}" y="74" width="12" height="50" rx="6" fill="${o.shirt}" ${sw}/><circle cx="${60+bw+4}" cy="128" r="6" fill="${sk}" ${sw}/></g>
  <rect x="${X}" y="70" width="${bw*2}" height="74" rx="20" fill="${o.shirt}" ${sw}/>
  <path d="M${60+bw*.45} 74Q${60+bw-1} 80 ${60+bw-3} 138Q${60+bw*.6} 141 ${60+bw*.45} 139Z" fill="#000" opacity=".08"/>
  <rect x="${X+1}" y="128" width="${bw*2-2}" height="7" fill="#3a2a1d" ${S(1.8)}/><rect x="56" y="127" width="8" height="9" rx="1.5" fill="#e8b93a" ${S(1.6)}/>
- ${neck}${tie}</g>
+ ${neck}${tie}${itm}</g>
  <g class="hd">${back}
  <circle cx="39" cy="49" r="5" fill="${sk}" ${sw}/><circle cx="81" cy="49" r="5" fill="${sk}" ${sw}/>
  <ellipse cx="60" cy="46" rx="21" ry="22" fill="${sk}" ${sw}/>

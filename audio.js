@@ -46,8 +46,16 @@ const SFX={
  bell:()=>{[880,1320,1760].forEach((f,i)=>tone(f,1.2,'sine',.12/(i+1)))},
  event:()=>{tone(523,.12,'triangle',.15);tone(784,.2,'triangle',.15,null,.1)},
  lie:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.15,'triangle',.1,null,i*.07))},
- relief:()=>{tone(392,.3,'sine',.12);tone(523,.4,'sine',.1,null,.15)}
+ relief:()=>{tone(392,.3,'sine',.12);tone(523,.4,'sine',.1,null,.15)},
+ step:()=>noise(.05,.12,'lowpass',450),
+ coffee:()=>{noise(.7,.14,'lowpass',500,200);noise(1.2,.1,'bandpass',1800,3200,.8);tone(1320,.5,'sine',.15,null,2.1)},
+ print:()=>{for(let i=0;i<8;i++)noise(.09,.12,'highpass',2500,null,i*.2)},
+ drawer:()=>{noise(.5,.15,'bandpass',700,300);tone(80,.15,'sine',.35,40,.5)},
+ type:()=>{for(let i=0;i<14;i++)tone(1800+Math.random()*600,.03,'square',.05,null,i*.13)},
+ door:()=>{tone(180,.5,'sawtooth',.08,260);tone(70,.15,'sine',.4,40,.55)},
+ deliver:()=>{noise(.12,.1,'highpass',3500);tone(220,.08,'sine',.2,120,.05)}
 };
+export function steps(ms){for(let t=0;t<ms;t+=320)setTimeout(()=>sfx('step'),t)}
 export function sfx(n){if(ctx&&pref.sfx&&SFX[n])try{SFX[n]()}catch(e){}}
 // Nhạc nền tự sinh: đổi thang âm và nhịp theo tâm trạng của sếp cũ
 const SC={ok:[0,2,4,7,9],tired:[0,2,4,7,9],angry:[0,3,5,7,10],cry:[0,3,5,7,10]};
@@ -68,7 +76,7 @@ export function music(on){
 export function setMood(m){if(m&&m!==mood){mood=m;if(timer)music(true)}}
 // Giọng "ú ớ" kiểu game hoạt hình: mỗi từ một tiếng bíp, cao độ khác nhau theo nhân vật. Đi qua kênh riêng (không bị tắt theo nút Âm thanh). Trả về thời lượng (ms).
 export function babble(who,n){
- const base=who=='boss'?340:170;let t=0;
+ const base={boss:340,narr:240}[who]||170;let t=0;
  for(let i=0;i<n;i++){const f=base*(.8+Math.random()*.7);tone(f,.1,'triangle',.3,null,t/1000,vocG);tone(f*2,.08,'square',.06,null,t/1000,vocG);t+=125}
  return t+120;
 }

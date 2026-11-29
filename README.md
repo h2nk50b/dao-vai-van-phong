@@ -30,3 +30,6 @@ voice.js chọn theo thứ tự: (1) file thu sẵn nếu có trong voice/index.
 Dùng giọng thu sẵn: bỏ file âm thanh vào thư mục voice/ rồi khai báo trong voice/index.json theo mẫu:
 {"boss":{"Dạ... vâng ạ.":"boss_vang.mp3"},"me":{"Hùng, pha cà phê.":"me_01.mp3"}}
 (khóa phải trùng đúng từng chữ với câu thoại trong game)
+
+## Diễn xuất (v0.15)
+Sân khấu rộng 2:1: nhân viên đi lại giữa cửa, bàn, máy pha cà phê, máy photo, tủ hồ sơ, bàn sếp; mỗi trạm có hiệu ứng riêng (scene.js: stfx). Chạm vào máy móc để giao việc nhanh. Sự kiện, đơn nghỉ việc và quyết định của sếp đều được đọc thành tiếng (người dẫn chuyện, sếp mới, sếp cũ có giọng khác nhau).

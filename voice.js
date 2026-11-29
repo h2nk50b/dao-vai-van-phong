@@ -32,7 +32,7 @@ export function speak(who,text,mouth=()=>{}){
   if(f){const a=new Audio('voice/'+f);curAudio=a;a.onplay=()=>{if(my===sid)mouth(true,who)};a.onended=a.onerror=done;a.play().catch(done);return}
   if(m=='tts'&&synth&&hasVN()&&clean){
    const L=vi(),u=new SpeechSynthesisUtterance(clean);
-   u.lang='vi-VN';u.voice=(who=='me'&&L[1])?L[1]:L[0];u.pitch=who=='boss'?1.3:.7;u.rate=who=='boss'?1.05:.95;
+   u.lang='vi-VN';u.voice=(who=='me'&&L[1])?L[1]:(who=='narr'&&L[2])?L[2]:L[0];u.pitch={boss:1.3,me:.7,narr:1}[who]||1;u.rate={boss:1.05,me:.95,narr:.98}[who]||1;
    u.onstart=()=>{if(my===sid)mouth(true,who)};u.onend=u.onerror=done;
    synth.speak(u);timer=setTimeout(done,9000);return;
   }
