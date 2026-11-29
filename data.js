@@ -44,10 +44,18 @@ export const POOL=[
  ['Khiêng ghế massage của tôi từ tầng 1 lên tầng 4','ghế massage',22,12,.35,22],
  ['Học thuộc tên 80 nhân viên rồi quên hết','sổ tay',10,12,.05,12],
  ['Pha 3 ly trà đá: nhiều đá, ít đá, không đá','ly',12,10,.2,12],
- ['Đọc to lời khen của khách hàng cho tôi nghe mỗi sáng','file khen',8,8,.02,10]
+ ['Đọc to lời khen của khách hàng cho tôi nghe mỗi sáng','file khen',8,8,.02,10],
+ ['Triệu tập phòng họp để kiểm điểm vì một lỗi đánh máy','biên bản',14,15,.2,18,'meeting'],
+ ['Chuẩn bị khẩu phần cho hổ cùng người chăm sóc','xô thức ăn',18,14,.25,20,'animal'],
+ ['Chuẩn bị khẩu phần cho trăn theo hướng dẫn an toàn','hộp thức ăn',16,13,.2,18,'animal'],
+ ['Dắt báo đi dạo cùng quản thú','dây dắt',20,16,.3,22,'animal'],
+ ['Hỗ trợ bác sĩ thú y cắt móng cho voi','bộ cắt móng',20,15,.25,22,'animal'],
+ ['Làm spa bùn cho lợn','bàn chải',12,10,.15,14,'animal'],
+ ['Cắt tỉa lông cho mèo','kéo tỉa lông',12,12,.15,14,'animal']
 ];
 export const OKS=['Dạ... vâng ạ.','Em làm ngay, thưa sếp.','(thở dài thườn thượt) Vâng...','Dạ, đang làm... đang làm...','Hôm qua em cũng làm cái này mà...'];
 export const MAD=['Chỗ này đáng lương hơn chứ nhỉ...','Em là nhân viên chứ không phải con quay ạ!','Hồi em làm sếp em đâu có thế này!','Sếp có biết tay em sắp rụng không?','Thế này là bóc lột sức lao động!'];
+export const FOLLOWUPS=['Làm xong thì báo lại tôi.','Không được sai một bước nào đấy.','Tôi đang chờ kết quả của anh.'];
 export const LEAVE=['Tôi đau lưng, đau tay, và đau cả lòng.','Tôi muốn đi trồng rau.','Tôi cần thời gian để tìm lại chính mình.','Công ty này sai khiến tôi hơn cả mẹ tôi.'];
 
 // Lịch tuần: mỗi thứ có một "hiệu ứng ngày" (em: sức tốn thêm, md: bực thêm, pm: nhân quyền lực)

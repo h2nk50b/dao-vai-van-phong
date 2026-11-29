@@ -39,3 +39,7 @@ Sân khấu rộng 2:1: nhân viên đi lại giữa cửa, bàn, máy pha cà p
 - lipsync.js: đổi câu tiếng Việt thành chuỗi khẩu hình theo nguyên âm, chạy cùng lúc với giọng nói.
 - scene.js: bóng đổ, chùm sáng cửa sổ, ánh sáng đổi theo giờ, tối góc, kim giây, cây đung đưa; fx.js: bụi bay trong chùm sáng.
 - audio.js: các kênh riêng (hiệu ứng, giọng, môi trường, nhạc), vang phòng, định vị trái/phải theo vị trí nhân vật, hơn 30 hiệu ứng có biến thể, tiếng nền văn phòng theo giờ, giọng ú ớ theo nguyên âm.
+
+## v0.17: đối thoại và cảnh đặc biệt
+- Lời giao việc, phản hồi của nhân viên và lời chốt của sếp phát lần lượt, không còn mất lượt khi nhiều câu được gọi cùng lúc.
+- Thêm phòng họp kiểm điểm và khu chăm sóc động vật, tự chuyển theo nhiệm vụ: hổ, trăn, báo, voi, lợn và mèo. Mở `Cảnh đặc biệt` để chọn ngay các nhiệm vụ này.
