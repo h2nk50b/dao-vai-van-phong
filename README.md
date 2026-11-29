@@ -43,3 +43,4 @@ Sân khấu rộng 2:1: nhân viên đi lại giữa cửa, bàn, máy pha cà p
 ## v0.17: đối thoại và cảnh đặc biệt
 - Lời giao việc, phản hồi của nhân viên và lời chốt của sếp phát lần lượt, không còn mất lượt khi nhiều câu được gọi cùng lúc.
 - Thêm phòng họp kiểm điểm và khu chăm sóc động vật, tự chuyển theo nhiệm vụ: hổ, trăn, báo, voi, lợn và mèo. Mở `Cảnh đặc biệt` để chọn ngay các nhiệm vụ này.
+- Mỗi cảnh đặc biệt có kịch bản đối đáp riêng, gồm phần giao việc và phần kết, để tạo thành một tiểu phẩm hài ngắn.

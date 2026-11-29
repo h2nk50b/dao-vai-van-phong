@@ -1,4 +1,4 @@
-import {OPT,LAB,ROLES,POOL,OKS,MAD,FOLLOWUPS,LEAVE,DAYS,SCHEDULE,BYE} from './data.js';
+import {OPT,LAB,ROLES,POOL,OKS,MAD,FOLLOWUPS,LEAVE,DAYS,SCHEDULE,BYE,SPECIAL_DIALOGS} from './data.js';
 import {av,parse,esc,gaze} from './avatar.js';
 import {scene,stfx,deskfront} from './scene.js';
 import {EVENTS} from './events.js';
@@ -120,6 +120,12 @@ function say(t,who='boss',quiet=false){
  speechQ.push([who,t,quiet]);
  if(!speaking)flushSpeech();
 }
+function playTaskDialog(task,phase){
+ const lines=SPECIAL_DIALOGS[task[7]]?.[phase];
+ if(!lines)return false;
+ lines.forEach(([who,text])=>say(text,who));
+ return true;
+}
 const hold=t=>{held=t};
 function log(t,bad){const p=document.createElement('p');p.textContent=t;if(bad)p.className='bad';$('#log').prepend(p)}
 function wob(){const a=$('#av');a.classList.add('bowing');setTimeout(()=>a.classList.remove('bowing'),900)}
@@ -150,8 +156,13 @@ async function choreo(t,line,broke){
  renderEmp();
  if(!await walk('boss',id))return false;
  audio.setPan((POS.boss-50)/55);audio.sfx('deliver');audio.sfx('paper');wob();carry=null;renderEmp();
- say(broke?'Em xin lỗi sếp, em sẽ đền ạ...':line);
- say(rnd(FOLLOWUPS),'me');
+ if(broke){
+  say('Em xin lỗi sếp, em sẽ đền ạ...');
+  say(rnd(FOLLOWUPS),'me');
+ }else if(!playTaskDialog(t,'finish')){
+  say(line);
+  say(rnd(FOLLOWUPS),'me');
+ }
  await sleep(1200);if(id!==cid)return false;
  if(!await walk('desk',id,{slow:G.en<30}))return false;
  return true;
@@ -178,7 +189,7 @@ function actTask(t){
  const lo=G.loy<25?2:G.loy>=75?-2:0,cr=x.b>=16?1:0;
  G.location=t[6]||'office';G.en=clamp(G.en-x.e);G.mad=clamp(G.mad+x.b+lo);G.pow+=x.p;G.td++;G.gap++;G.hour=Math.min(17,G.hour+x.h);
  G.loy=clamp(G.loy-(x.b>=14?1:0));G.con=clamp(G.con-cr);
- setGaze(1.3,-.2);giveFx();say(`${S.boss.name}, ${lf(t[0])}.`,'me');log(`[${h0}h] Giao: ${t[0]}.`);
+ setGaze(1.3,-.2);giveFx();if(!playTaskDialog(t,'brief'))say(`${S.boss.name}, ${lf(t[0])}.`,'me');log(`[${h0}h] Giao: ${t[0]}.`);
  held=null;let broke=false;
  if(Math.random()<t[4]*(1.3-.6*G.loy/100)){const c=(2+Math.floor(Math.random()*8))*50000;G.broke++;G.money+=c;G.bud+=c;broke=true;
   log(`Choang! ${S.boss.name} làm vỡ ${t[1]}. Trừ lương ${c.toLocaleString('vi-VN')}đ.`,1);hold('Á! Em không cố ý đâu ạ!')}

@@ -45,18 +45,114 @@ export const POOL=[
  ['Học thuộc tên 80 nhân viên rồi quên hết','sổ tay',10,12,.05,12],
  ['Pha 3 ly trà đá: nhiều đá, ít đá, không đá','ly',12,10,.2,12],
  ['Đọc to lời khen của khách hàng cho tôi nghe mỗi sáng','file khen',8,8,.02,10],
- ['Triệu tập phòng họp để kiểm điểm vì một lỗi đánh máy','biên bản',14,15,.2,18,'meeting'],
- ['Chuẩn bị khẩu phần cho hổ cùng người chăm sóc','xô thức ăn',18,14,.25,20,'animal'],
- ['Chuẩn bị khẩu phần cho trăn theo hướng dẫn an toàn','hộp thức ăn',16,13,.2,18,'animal'],
- ['Dắt báo đi dạo cùng quản thú','dây dắt',20,16,.3,22,'animal'],
- ['Hỗ trợ bác sĩ thú y cắt móng cho voi','bộ cắt móng',20,15,.25,22,'animal'],
- ['Làm spa bùn cho lợn','bàn chải',12,10,.15,14,'animal'],
- ['Cắt tỉa lông cho mèo','kéo tỉa lông',12,12,.15,14,'animal']
+ ['Triệu tập phòng họp để kiểm điểm vì một lỗi đánh máy','biên bản',14,15,.2,18,'meeting','review'],
+ ['Chuẩn bị khẩu phần cho hổ cùng người chăm sóc','xô thức ăn',18,14,.25,20,'animal','tiger'],
+ ['Chuẩn bị khẩu phần cho trăn theo hướng dẫn an toàn','hộp thức ăn',16,13,.2,18,'animal','python'],
+ ['Dắt báo đi dạo cùng quản thú','dây dắt',20,16,.3,22,'animal','leopard'],
+ ['Hỗ trợ bác sĩ thú y cắt móng cho voi','bộ cắt móng',20,15,.25,22,'animal','elephant'],
+ ['Làm spa bùn cho lợn','bàn chải',12,10,.15,14,'animal','pig'],
+ ['Cắt tỉa lông cho mèo','kéo tỉa lông',12,12,.15,14,'animal','cat']
 ];
 export const OKS=['Dạ... vâng ạ.','Em làm ngay, thưa sếp.','(thở dài thườn thượt) Vâng...','Dạ, đang làm... đang làm...','Hôm qua em cũng làm cái này mà...'];
 export const MAD=['Chỗ này đáng lương hơn chứ nhỉ...','Em là nhân viên chứ không phải con quay ạ!','Hồi em làm sếp em đâu có thế này!','Sếp có biết tay em sắp rụng không?','Thế này là bóc lột sức lao động!'];
 export const FOLLOWUPS=['Làm xong thì báo lại tôi.','Không được sai một bước nào đấy.','Tôi đang chờ kết quả của anh.'];
 export const LEAVE=['Tôi đau lưng, đau tay, và đau cả lòng.','Tôi muốn đi trồng rau.','Tôi cần thời gian để tìm lại chính mình.','Công ty này sai khiến tôi hơn cả mẹ tôi.'];
+
+export const SPECIAL_DIALOGS={
+ review:{
+  brief:[
+   ['me','Mời anh vào phòng họp. Hôm nay kiểm điểm vì anh gõ "kính gửi quý khách" thành "kính gửi quý khét".'],
+   ['boss','Dạ, em đã chuẩn bị bản kiểm điểm dài bốn trang, có mục lục và phụ lục ạ.'],
+   ['me','Đọc trang đầu đi. Nhớ đọc bằng giọng thật có trách nhiệm.'],
+   ['boss','Em xin nhận lỗi vì đã để bàn phím hiểu lầm lòng nhiệt huyết của em.'],
+   ['me','Được. Đọc xong hát một bài về tinh thần đúng deadline.'],
+   ['boss','Dạ... em chỉ thuộc bài Chúc mừng sinh nhật thôi ạ.']
+  ],
+  finish:[
+   ['boss','Em đã hát xong và chống đẩy mười cái. Cái thứ sáu là do em tưởng tượng.'],
+   ['me','Tốt. Giờ khóc hu hu đúng ba giây để cuộc họp có cảm xúc.'],
+   ['boss','Hu hu... Dạ, từ mai em sẽ kiểm tra chính tả bằng cả hai mắt ạ.']
+  ]
+ },
+ tiger:{
+  brief:[
+   ['me','Khẩu phần của hổ phải đúng giờ. Nhớ đứng sau vạch vàng.'],
+   ['boss','Dạ, em không định tranh miếng với hổ đâu sếp.'],
+   ['me','Nếu nó nhìn anh, cứ mỉm cười lịch sự.'],
+   ['boss','Dạ. Nhưng em xin phép chỉ mỉm cười bằng tinh thần thôi ạ.']
+  ],
+  finish:[
+   ['boss','Hổ ăn xong rồi ạ. Nó hắt hơi một cái làm em tưởng mình được thăng chức.'],
+   ['me','Tốt. Hổ chấm anh bốn sao, trừ một sao vì không biết gầm.'],
+   ['boss','Dạ, lần sau em sẽ luyện gầm ở nhà tắm ạ.']
+  ]
+ },
+ python:{
+  brief:[
+   ['me','Chuẩn bị khẩu phần cho trăn theo hướng dẫn. Không được gọi nó là dây điện.'],
+   ['boss','Dạ, nhưng nó nhìn em như đang cân nhắc quấn em lại ạ.'],
+   ['me','Anh cứ chào nó. Lịch sự là kỹ năng mềm.'],
+   ['boss','Dạ chào anh Trăn. Em chỉ giao đồ ăn, không giao bản thân em ạ.']
+  ],
+  finish:[
+   ['boss','Trăn ăn xong nằm im rồi ạ. Em không biết nó hài lòng hay đang lên kế hoạch.'],
+   ['me','Cứ ghi vào báo cáo: khách hàng không phản hồi, xem như đồng ý.'],
+   ['boss','Dạ, đúng là khách hàng im lặng nhất em từng gặp ạ.']
+  ]
+ },
+ leopard:{
+  brief:[
+   ['me','Dắt báo đi dạo cùng quản thú. Bước đều và đừng chạy trước nó.'],
+   ['boss','Dạ, nếu nó chạy trước thì em có được xin đi taxi về không ạ?'],
+   ['me','Không. Anh phải động viên nó vận động đủ mười nghìn bước.'],
+   ['boss','Dạ, nó mới nhìn em một cái mà đồng hồ em tự báo hoàn thành mục tiêu rồi ạ.']
+  ],
+  finish:[
+   ['boss','Báo đi dạo rất vui ạ. Còn em đã hiểu thế nào là cardio bằng linh hồn.'],
+   ['me','Tốt. Báo khỏe thì KPI quý này cũng phải khỏe.'],
+   ['boss','Dạ, em xin đề nghị KPI chạy chậm hơn báo một chút ạ.']
+  ]
+ },
+ elephant:{
+  brief:[
+   ['me','Hỗ trợ bác sĩ thú y cắt móng cho voi. Nhớ nói lời khen trước khi làm.'],
+   ['boss','Dạ, móng voi to hơn điện thoại em. Em khen nó bền bỉ được không ạ?'],
+   ['me','Được. Và hỏi xem nó thích dáng móng vuông hay bo tròn.'],
+   ['boss','Dạ, em sẽ tư vấn như salon cao cấp, chỉ khác là khách nặng vài tấn ạ.']
+  ],
+  finish:[
+   ['boss','Xong rồi ạ. Voi vẫy tai như khách vừa xem hóa đơn.'],
+   ['me','Tốt. Nhớ xin đánh giá năm sao.'],
+   ['boss','Dạ, em xin rồi. Nó trả lời bằng một tiếng vòi rất dài ạ.']
+  ]
+ },
+ pig:{
+  brief:[
+   ['me','Hôm nay lợn được spa bùn. Anh pha bùn cho mịn, không vón cục.'],
+   ['boss','Dạ, sếp ơi, nó đang nằm sẵn rồi. Hình như khách quen dịch vụ này lắm ạ.'],
+   ['me','Đắp mặt nạ xong nhớ hỏi nó có muốn nghe nhạc thư giãn không.'],
+   ['boss','Dạ, em mở nhạc rồi. Nó ngủ trước cả đoạn quảng cáo ạ.']
+  ],
+  finish:[
+   ['boss','Spa xong lợn bóng mượt hơn cả tóc em ạ.'],
+   ['me','Tốt. Anh học tinh thần chăm sóc bản thân của nó đi.'],
+   ['boss','Dạ, nhưng em xin nghỉ trưa giống nó được không ạ?']
+  ]
+ },
+ cat:{
+  brief:[
+   ['me','Cắt tỉa lông cho mèo. Mục tiêu là gọn gàng, không biến nó thành cây chổi.'],
+   ['boss','Dạ, nó đã nhìn em bằng ánh mắt của một khách hàng rất khó tính rồi ạ.'],
+   ['me','Anh cứ khen nó đẹp trước. Với mèo, đó là quy trình bắt buộc.'],
+   ['boss','Dạ, thưa bé, bé là trưởng phòng đẹp nhất công ty ạ.']
+  ],
+  finish:[
+   ['boss','Xong rồi ạ. Nó bỏ đi không nói gì, nhưng cái đuôi vểnh lên chắc là hài lòng.'],
+   ['me','Tốt. Mèo duyệt thì anh được về bàn làm việc.'],
+   ['boss','Dạ, em cảm ơn trưởng phòng Mèo đã không cào KPI của em ạ.']
+  ]
+ }
+};
 
 // Lịch tuần: mỗi thứ có một "hiệu ứng ngày" (em: sức tốn thêm, md: bực thêm, pm: nhân quyền lực)
 export const DAYS=[
