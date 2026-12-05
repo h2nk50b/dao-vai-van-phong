@@ -1,6 +1,8 @@
 import {OPT,LAB,ROLES,POOL,OKS,MAD,FOLLOWUPS,LEAVE,DAYS,SCHEDULE,BYE,SPECIAL_DIALOGS} from './data.js';
 import {av,parse,esc,gaze} from './avatar.js';
-import {scene,stfx,deskfront} from './scene.js';
+import {scene,stfx,deskfront,animalFront} from './scene.js';
+import {petSVG} from './animals.js';
+import {gen,newMem} from './dialogue.js';
 import {EVENTS} from './events.js';
 import * as audio from './audio.js';
 import * as fx from './fx.js';
@@ -49,7 +51,7 @@ function start(fresh=true){
  const hot=Object.keys(HOT).map(k=>`<button style="left:${HOT[k]}%" data-st="${k}" data-l="${ST_NAME[k]}" aria-label="${ST_NAME[k]}: giao việc nhanh"></button>`).join('');
  $('#app').innerHTML=`<div class="hud">${bars}${tools}</div><p class="stats" id="st"></p>
  <div class="stage wide" id="stg"><div class="scene" id="sc"></div>${stfx()}<div class="hot" id="hot">${hot}</div>
-  <div id="me" class="actor"></div>
+  <div id="pet" class="actor"></div><div id="pf"></div><div id="crowd"></div><div id="me" class="actor"></div>
   <div id="emp" class="actor"><span class="nmtag" id="tg"></span><div id="av"></div></div><div id="front"></div></div>
  <div class="caption" id="bub" aria-live="polite"><b id="who"></b><span id="txt"></span></div>
  <div class="panel"><h2>${esc(S.me.name)} ${S.role} giao việc hôm nay</h2><div class="banner" id="bn"></div><div class="notes" id="notes"></div><p class="hint">Mẹo: chạm vào nhân vật để trêu, chạm vào máy móc để giao việc nhanh, hoặc kéo giấy nhớ thả vào sếp cũ.</p>
@@ -77,10 +79,10 @@ function renderEmp(m){
 }
 function draw(m){
  saveGame(G);audio.setMood(m||mood());audio.setHour(G.hour);
- const k=G.hour+'|'+G.td+'|'+G.location;if(k!==sceneKey){sceneKey=k;$('#sc').innerHTML=scene(G.hour,G.td,G.location)}
+ const k=G.hour+'|'+G.td+'|'+G.location+'|'+(G.kind||'');if(k!==sceneKey){sceneKey=k;$('#sc').innerHTML=scene(G.hour,G.td,G.location,G.kind||'')}
  $('#front').innerHTML=G.location==='office'?deskfront(S.me.name):'';
  $('#stfx').style.display=G.location==='office'?'':'none';
- $('#hot').hidden=G.location!=='office';
+ $('#hot').hidden=G.location!=='office';syncSpecial();
  renderEmp(m);$('#tg').textContent='Nhân viên '+S.boss.name;
  $('#b1').style.width=G.en+'%';$('#b2').style.width=G.mad+'%';$('#b3').style.width=((G.hour-8)/9*100)+'%';$('#b4').style.width=G.loy+'%';$('#b5').style.width=G.con+'%';$('#tm').textContent='Giờ: '+G.hour+':00';
  $('#bn').textContent=DAYS[wd()].name+': '+DAYS[wd()].note;
@@ -90,24 +92,31 @@ function draw(m){
 
 // ---- Hội thoại có giọng nói: câu giao việc được xếp hàng theo đúng lượt ----
 let visNow='rest',expr=null,gz=[1.3,-.2],emoT=0,gzT=0,speechQ=[],speaking=false;
-function setViseme(v,who){const el=who=='boss'?$('#av svg'):who=='me'?$('#me svg'):null;if(el)el.setAttribute('data-v',v);if(who=='boss')visNow=v}
+const elFor=who=>who=='boss'?$('#av svg'):who=='me'?$('#me svg'):document.querySelector('#crowd [data-w="'+who+'"] svg');
+function setViseme(v,who){const el=elFor(who);if(el)el.setAttribute('data-v',v);if(who=='boss')visNow=v}
 function setGaze(dx,dy){gz=[dx,dy];gaze($('#av svg'),dx,dy)}
 function emote(name,ms=1600){expr=name;renderEmp();clearTimeout(emoT);emoT=setTimeout(()=>{expr=null;renderEmp()},ms)}
+let meT=0;
+function emoteMe(name,ms=1600){const el=$('#me');el.innerHTML=av(S.me,name);gaze($('#me svg'),-1.2,0);clearTimeout(meT);meT=setTimeout(()=>{el.innerHTML=av(S.me,'ok');gaze($('#me svg'),-1.2,0)},ms)}
 function idleGaze(){if(!G)return;setGaze(1.3+(Math.random()-.5)*1.6,(Math.random()-.5)*1.1);gaze($('#me svg'),-1.2+(Math.random()-.5)*1.6,(Math.random()-.5)*1)}
 function setMouth(on,who){
- const el=who=='boss'?$('#av svg'):who=='me'?$('#me svg'):null;
+ const el=elFor(who);
  if(who=='boss')talking=on;if(el)el.classList.toggle('talking',on);
 }
 function setBubble(who,t){
  $('#bub').className='caption'+(who=='me'?' me':'');
- $('#who').textContent=who=='me'?S.me.name+' ('+S.role.toLowerCase()+')':who=='boss'?S.boss.name:'Người dẫn chuyện';$('#txt').textContent=t;
+ $('#who').textContent=who=='me'?S.me.name+' ('+S.role.toLowerCase()+')':who=='boss'?S.boss.name:CROWD_NAME[who]||'Người dẫn chuyện';$('#txt').textContent=t;
 }
 async function playDialog(L,bubble=true){
  const id=++seq;voice.stop();setMouth(false,'boss');setMouth(false,'me');
- for(const [who,t,quiet] of L){
-  if(id!==seq)return;if(bubble)setBubble(who,t);
+ for(const [who,t,opt] of L){
+  if(id!==seq)return false;if(bubble)setBubble(who,t);
+  const quiet=opt===true||opt==='q';
+  if(typeof opt==='string'&&!quiet){if(who==='boss')emote(opt,2600);else if(who==='me')emoteMe(opt,2200);else crowdEmote(who,opt)}
+  if(who==='me')setGaze(1.3,-.2);
   if(!quiet)await voice.speak(who,t,setMouth,setViseme);
  }
+ return id===seq;
 }
 async function dialog(L,bubble=true){hush();await playDialog(L,bubble)}
 function hush(){seq++;speechQ=[];voice.stop();setMouth(false,'boss');setMouth(false,'me')}
@@ -120,11 +129,30 @@ function say(t,who='boss',quiet=false){
  speechQ.push([who,t,quiet]);
  if(!speaking)flushSpeech();
 }
+// Hội thoại sinh theo ngữ cảnh + trí nhớ (dialogue.js). Thỉnh thoảng xen kịch bản viết sẵn trong SPECIAL_DIALOGS.
+function genItems(task,phase){
+ const kind=task[7];if(!kind)return null;
+ const mem=G.dlg=G.dlg||newMem(),key=kind+':'+phase;
+ const own=SPECIAL_DIALOGS[kind]?.[phase];
+ if(own&&mem.own!==key&&Math.random()<.3){mem.own=key;return own.map(([w,t])=>[w,t])}
+ mem.own='';
+ return gen(kind,phase,{boss:S.boss.name,me:S.me.name,mad:G.mad,loy:G.loy,hour:G.hour,wd:wd(),rej:G.rej,broke:G.broke,mem,last:mem.last});
+}
 function playTaskDialog(task,phase){
- const lines=SPECIAL_DIALOGS[task[7]]?.[phase];
- if(!lines)return false;
- lines.forEach(([who,text])=>say(text,who));
+ if(phase!=='brief')return false;
+ const items=genItems(task,'brief');if(!items)return false;
+ items.forEach(it=>{if(Array.isArray(it))say(it[1],it[0],it[2])});
  return true;
+}
+// Chạy tuần tự các lượt nói; {inc} = sự cố của con vật (hoạt ảnh + tiếng + lời dẫn)
+async function runItems(items,id){
+ let grp=[];
+ const flush=async()=>{if(!grp.length)return true;const g=grp;grp=[];const ok=await playDialog(g);return ok&&id===cid};
+ for(const it of items){
+  if(Array.isArray(it)){grp.push(it);continue}
+  if(it.inc){if(!await flush())return false;petIncident(it.inc.a,it.inc.s);if(!await playDialog([['narr',it.inc.n]])||id!==cid)return false}
+ }
+ return flush();
 }
 const hold=t=>{held=t};
 function log(t,bad){const p=document.createElement('p');p.textContent=t;if(bad)p.className='bad';$('#log').prepend(p)}
@@ -147,6 +175,7 @@ async function walk(name,id,o={}){
 }
 const fxOn=(st,on)=>{const g=document.querySelector('#fx-'+st);if(g)g.classList.toggle('on',on)};
 async function choreo(t,line,broke){
+ if(G.location!=='office')return specialChoreo(t,line,broke);
  const id=++cid,st=stOf(t),A=ACT[st];
  carry=null;renderEmp();
  if(!await walk(st,id))return false;
@@ -167,6 +196,77 @@ async function choreo(t,line,broke){
  if(!await walk('desk',id,{slow:G.en<30}))return false;
  return true;
 }
+
+// ---- Cảnh đặc biệt: khu động vật và phòng họp ----
+const CROWD_NAME={x1:'Chị Lan (kế toán)',x2:'Anh Bảo (bảo vệ)',x3:'Cô Thủy (tạp vụ)',x4:'Đồng nghiệp'};
+const PET={tiger:{x:74,h:36,b:20,walk:1},pig:{x:60,h:34,b:21},leopard:{x:44,h:36,b:20},python:{x:63,h:26,b:25},elephant:{x:60,h:52,b:19},cat:{x:56,h:38,b:40}};
+const SPOT={tiger:{at:50,carry:'bucket',sfx:'drawer'},python:{at:44,carry:'box',sfx:'drawer'},leopard:{at:28,carry:'leash',sfx:'step'},elephant:{at:40,carry:'shears',sfx:'drawer'},pig:{at:42,carry:'brush',sfx:'whoosh'},cat:{at:43,carry:'shears',sfx:'whoosh'},review:{at:22,carry:'folder',sfx:'paper'}};
+let petKind='',crowdOn=false,followT=0;const attOpts={};
+function syncSpecial(){
+ const loc=G.location,want=loc==='animal'?(G.kind||''):'';
+ $('#stg').classList.toggle('special',loc!=='office');
+ if(want!==petKind){
+  petKind=want;const p=$('#pet'),c=PET[want];
+  p.innerHTML=want?petSVG(want):'';p.dataset.k=want;p.classList.remove('flip','working','walk');
+  if(want&&c){p.style.left=c.x+'%';p.style.height=c.h+'%';p.style.bottom=c.b+'%';p.style.setProperty('--mud',want==='pig'?.12:0);if(c.walk)p.classList.add('walk')}
+  $('#pf').innerHTML=want?animalFront(want):'';
+ }
+ if(loc==='meeting'&&!crowdOn)mountCrowd();else if(loc!=='meeting'&&crowdOn){$('#crowd').innerHTML='';crowdOn=false}
+}
+function mountCrowd(){
+ crowdOn=true;const pick=a=>a[Math.floor(Math.random()*a.length)][1];
+ const xs=[['x1',38],['x2',54],['x3',70],['x4',84]];
+ $('#crowd').innerHTML=xs.map(([w,x])=>{
+  const o={name:CROWD_NAME[w],body:Math.floor(Math.random()*3),h:Math.floor(Math.random()*3),hs:Math.floor(Math.random()*6),hair:pick(OPT.hair),gl:Math.random()<.35?1:0,shirt:pick(OPT.shirt),tie:Math.random()<.4?1:0,skin:pick(OPT.skin),beard:w=='x2'&&Math.random()<.6?1:0,acc:0,top:Math.floor(Math.random()*3)};
+  attOpts[w]=o;return `<div class="att" data-w="${w}" style="left:${x}%">${av(o,'ok')}</div>`}).join('');
+ document.querySelectorAll?.('#crowd .att svg')?.forEach?.(s=>gaze(s,.6,.2));
+}
+function crowdEmote(w,name){
+ const el=document.querySelector('#crowd [data-w="'+w+'"]');if(!el)return;
+ const o=attOpts[w];if(!o)return;
+ el.innerHTML=av(o,name);clearTimeout(el.__t);el.__t=setTimeout(()=>{el.innerHTML=av(o,'ok')},2200);
+}
+function petIncident(a,s){
+ if(s)audio.sfx(s);
+ const [cx0,cy0]=[0,0];void cx0;void cy0;
+ if(petKind){
+  const sv=$('#pet svg');if(sv){sv.classList.add('inc-'+a);setTimeout(()=>sv.classList.remove('inc-'+a),2600)}
+  const r=$('#pet').getBoundingClientRect(),st=$('#stg').getBoundingClientRect();
+  const px=r.left+r.width*.82-st.left,py=r.top+r.height*.4-st.top;
+  if(a==='spray')fx.emit('water',px,py,22);
+  if(a==='snort')fx.emit('mud',px,py,16);
+  if(a==='roll')fx.emit('mud',r.left+r.width*.5-st.left,r.top+r.height*.5-st.top,12);
+  if(a==='roar'||a==='sprint'||a==='strike')fx.shake($('#stg'),380);
+ }else if(['laugh','yawn','phone','clap'].includes(a)){
+  const w=a==='laugh'?'x1':a==='yawn'?'x2':a==='phone'?'x3':'x4',el=document.querySelector('#crowd [data-w="'+w+'"]');
+  if(el){el.classList.add('react');setTimeout(()=>el.classList.remove('react'),1800)}
+  crowdEmote(w,a==='yawn'?'tired':a==='phone'?'shock':'smile');
+ }
+}
+function startFollow(id){clearInterval(followT);followT=setInterval(()=>{if(id!==cid||petKind!=='leopard'){clearInterval(followT);return}const p=curPct(),pet=$('#pet');pet.style.left=Math.max(8,Math.min(92,p+13))+'%'},60)}
+async function specialChoreo(t,line,broke){
+ const id=++cid,k=t[7],P=SPOT[k]||SPOT.review,pet=$('#pet');
+ POS.spot=P.at;carry=P.carry;renderEmp();
+ const lopard=k==='leopard';
+ if(lopard)startFollow(id);
+ if(!await walk('spot',id))return false;
+ audio.setPan((P.at-50)/55);audio.sfx(P.sfx);
+ pet.classList.add('working');if(k==='pig')pet.style.setProperty('--mud',1);
+ if(lopard){await sleep(500);for(const to of [58,70,52]){POS.spot=to;pet.classList.toggle('flip',to<curPct());if(!await walk('spot',id))return false}}
+ else await sleep(1500);
+ if(id!==cid)return false;
+ let items=genItems(t,'finish')||[];
+ if(broke){breakFx();items=[['boss',`Em xin lỗi sếp, ${t[1]} bị hỏng mất rồi ạ...`,'shock'],['me','Hỏng là hỏng. Trừ lương.'],...items]}
+ hush();
+ if(!await runItems(items,id))return false;
+ pet.classList.remove('working');pet.classList.remove('flip');
+ if(lopard){POS.spot=28}
+ carry=null;renderEmp();
+ await sleep(700);if(id!==cid)return false;
+ if(!await walk('desk',id,{slow:G.en<30}))return false;
+ return true;
+}
+
 async function arriveWork(){
  const id=++cid,e=$('#emp');carry=null;renderEmp();
  e.style.transition='none';e.style.left=POS.door+'%';e.classList.remove('gone');at='door';
@@ -187,7 +287,7 @@ function actTask(t){
  if(busy||!G||!t||G.mad>=100||G.hour>=17)return;
  const x=eff(t),h0=G.hour;
  const lo=G.loy<25?2:G.loy>=75?-2:0,cr=x.b>=16?1:0;
- G.location=t[6]||'office';G.en=clamp(G.en-x.e);G.mad=clamp(G.mad+x.b+lo);G.pow+=x.p;G.td++;G.gap++;G.hour=Math.min(17,G.hour+x.h);
+ G.location=t[6]||'office';G.kind=t[7]||'';G.en=clamp(G.en-x.e);G.mad=clamp(G.mad+x.b+lo);G.pow+=x.p;G.td++;G.gap++;G.hour=Math.min(17,G.hour+x.h);
  G.loy=clamp(G.loy-(x.b>=14?1:0));G.con=clamp(G.con-cr);
  setGaze(1.3,-.2);giveFx();if(!playTaskDialog(t,'brief'))say(`${S.boss.name}, ${lf(t[0])}.`,'me');log(`[${h0}h] Giao: ${t[0]}.`);
  held=null;let broke=false;
@@ -355,7 +455,7 @@ function openSettings(){
 function setVol(k,v){audio.setVol(k,+v)}
 function closeSettings(){$('#m').innerHTML=''}
 function randomize(){const o=S[S.tab];for(const k of Object.keys(OPT)){const a=OPT[k];o[k]=a[Math.floor(Math.random()*a.length)][1]}setup()}
-function menu(){cid++;hush();audio.music(false);audio.ambience(false);fx.ambient(false);clearInterval(gzT);busy=false;$('#m')&&($('#m').innerHTML='');setup()}
+function menu(){cid++;petKind='';crowdOn=false;clearInterval(followT);hush();audio.music(false);audio.ambience(false);fx.ambient(false);clearInterval(gzT);busy=false;$('#m')&&($('#m').innerHTML='');setup()}
 function wipe(){if(confirm('Xóa nhân vật và ca làm việc đã lưu?')){clearAll();location.reload()}}
 function setName(v){S[S.tab].name=v;saveChar()}
 Object.assign(window,{openSettings,setVol,closeSettings,testSound,tglVox,tgl,pickEv,contEv,nextDay,menu,wipe,randomize,S,setup,tab,pick,applyDesc,setName,start,act,actSpecial,specials,closeSpecials,lie,rest,rej,ok});

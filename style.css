@@ -188,3 +188,65 @@ svg[data-v=rest] .v-rest,svg:not([data-v]) .v-rest,svg[data-v=A] .v-A,svg[data-v
 #me{transform:translate(calc(-50% + var(--px,0)*3px),0)}
 .rng{display:block;margin:12px 0;font-weight:600}.rng input{width:100%}
 @media(prefers-reduced-motion:reduce){.bl,.sec,.sway,.talking .brows,.m-cry .v-rest{animation:none}.stage.wide .scene,.stage.wide #stfx,#emp,#me{transform:none}#emp{transform:translateX(-50%)}#me{transform:translateX(-50%)}}
+
+/* ===== Động vật, phòng họp ===== */
+#pet{position:absolute;z-index:1;pointer-events:none;transform:translateX(-50%);transition:left .2s linear}
+#pet.flip{transform:translateX(-50%) scaleX(-1)}
+#pet svg{height:100%;width:auto;display:block;overflow:visible}
+#pf{position:absolute;inset:0;z-index:2;pointer-events:none}#pf svg{width:100%;height:100%;display:block}
+#crowd{position:absolute;inset:0;z-index:1;pointer-events:none}
+#crowd .att{position:absolute;bottom:27%;height:30%;transform:translateX(-50%);clip-path:inset(0 0 38% 0)}
+#crowd .att svg{height:100%;width:auto;display:block}
+#crowd .att.react svg{animation:react .45s ease-in-out 4}
+@keyframes react{50%{transform:translateY(-4px) rotate(2deg)}}
+.stage.special #me{clip-path:none;bottom:20%;height:40%}
+.pet .body{transform-box:fill-box;transform-origin:50% 100%;animation:pbr 3.4s ease-in-out infinite}
+@keyframes pbr{50%{transform:scaleY(1.03)}}
+.pet .tail{transform-box:fill-box;transform-origin:100% 80%;animation:ptail 2.4s ease-in-out infinite}
+@keyframes ptail{50%{transform:rotate(-12deg)}}
+.pet .head{transform-box:fill-box;transform-origin:20% 80%;animation:phead 4.2s ease-in-out infinite}
+@keyframes phead{40%{transform:rotate(-3deg) translateY(-1px)}70%{transform:rotate(2deg)}}
+.pet .lid{transform-box:fill-box;transform-origin:50% 0;animation:pblink 5s infinite}
+@keyframes pblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(3.4)}}
+.pet .lg{transform-box:fill-box;transform-origin:50% 0}
+.pet.walk .lgA,.pet.walk .lgB{animation:stepA .6s ease-in-out infinite alternate}
+.pet.walk .lgB{animation-direction:alternate-reverse}
+@keyframes stepA{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.pet.walk.working svg,.pet.walk.working .lg{animation-play-state:paused}
+#pet[data-k=tiger] svg{animation:pace 16s ease-in-out infinite}
+#pet[data-k=tiger].working svg{animation-play-state:paused}
+@keyframes pace{0%{transform:translateX(-46px) scaleX(1)}46%{transform:translateX(46px) scaleX(1)}50%{transform:translateX(46px) scaleX(-1)}96%{transform:translateX(-46px) scaleX(-1)}100%{transform:translateX(-46px) scaleX(1)}}
+.pet .mud{opacity:var(--mud,0);transition:opacity 3s}
+.pet .ear{transform-box:fill-box;transform-origin:90% 20%;animation:eflap 3.2s ease-in-out infinite}
+@keyframes eflap{50%{transform:rotate(-9deg)}}
+.pet .trunk{transform-box:fill-box;transform-origin:10% 0;animation:trk 4s ease-in-out infinite}
+@keyframes trk{50%{transform:rotate(7deg)}}
+.pet .tongue{transform-box:fill-box;transform-origin:0 50%;animation:tng 3s ease-in-out infinite}
+@keyframes tng{0%,70%,100%{transform:scaleX(.2)}80%,90%{transform:scaleX(1)}}
+.pet .jaw{transform-box:fill-box;transform-origin:30% 0}
+.inc-yawn .jaw,.inc-roar .jaw,.inc-hiss .jaw{animation:jawo 2.2s ease-in-out}
+@keyframes jawo{18%,72%{transform:rotate(26deg)}}
+.inc-yawn .head{animation:yawnh 2.2s ease-in-out}.inc-roar .head{animation:yawnh 1.4s ease-in-out}
+@keyframes yawnh{18%,72%{transform:rotate(-10deg)}}
+.inc-roar{animation:shk2 .1s 10}@keyframes shk2{50%{transform:translateX(3px)}}
+.inc-swish .tail{animation:swf .25s 10 alternate}@keyframes swf{from{transform:rotate(-26deg)}to{transform:rotate(22deg)}}
+.inc-sniff .head,.inc-lick .head{animation:snf 2.4s ease-in-out}@keyframes snf{25%,75%{transform:rotate(18deg) translateY(8px)}}
+.inc-stare .head{animation:str 2.4s ease-in-out}@keyframes str{20%,80%{transform:rotate(-7deg) translateY(-3px)}}
+.inc-sprint{animation:spr 1.3s ease-in-out}@keyframes spr{40%{transform:translateX(34px)}100%{transform:translateX(0)}}
+.inc-sit .body{animation:sitb 2.6s ease-in-out forwards}.inc-sit .lg{animation:sitl 2.6s ease-in-out forwards}
+@keyframes sitb{to{transform:translateY(10px)}}@keyframes sitl{to{transform:scaleY(.7)}}
+.inc-lift.pet-python .head{animation:lifth 2.4s ease-in-out}@keyframes lifth{20%,75%{transform:translateY(-14px) rotate(-8deg)}}
+.inc-coil .body{animation:coil 2.4s ease-in-out}@keyframes coil{50%{transform:scaleX(.96) scaleY(1.06)}}
+.inc-strike .head{animation:stk .6s ease-in-out 2}@keyframes stk{50%{transform:translate(14px,8px)}}
+.inc-tongue .tongue{animation:tng .3s ease-in-out 6}
+.inc-ear .ear{animation:eflap .35s ease-in-out 8}
+.inc-spray .trunk,.inc-trunk .trunk{animation:trklift 2.2s ease-in-out}@keyframes trklift{25%,75%{transform:rotate(-46deg)}}
+.inc-lift.pet-elephant .lgA{animation:footup 2.2s ease-in-out}@keyframes footup{25%,75%{transform:rotate(-34deg) translateY(-10px)}}
+.inc-roll .body{animation:roll 2.4s ease-in-out}@keyframes roll{25%{transform:rotate(-16deg) translateY(6px)}60%{transform:rotate(14deg) translateY(6px)}}
+.inc-snort .head{animation:snr .5s ease-in-out 2}@keyframes snr{50%{transform:rotate(-12deg) translateY(-3px)}}
+.inc-steal{animation:stl 2.4s ease-in-out}@keyframes stl{30%{transform:translateX(44px)}70%{transform:translateX(-10px)}}
+.inc-nap .body{animation:nap 2.6s ease-in-out forwards}.inc-nap .lid{animation:napl 2.6s forwards}
+@keyframes nap{to{transform:translateY(8px) scaleY(.94)}}@keyframes napl{to{transform:scaleY(6)}}
+.inc-arch .body,.inc-hiss .body{animation:arch 2.4s ease-in-out}@keyframes arch{30%,70%{transform:scaleY(1.16) scaleX(.95)}}
+.inc-jump{animation:jmp 1.6s ease-in forwards}@keyframes jmp{40%{transform:translate(30px,-34px)}100%{transform:translate(70px,40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pet *,#pet svg,.inc-roar,.inc-jump,.inc-steal,.inc-sprint{animation:none!important}}

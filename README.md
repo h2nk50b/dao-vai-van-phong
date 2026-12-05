@@ -44,3 +44,8 @@ Sân khấu rộng 2:1: nhân viên đi lại giữa cửa, bàn, máy pha cà p
 - Lời giao việc, phản hồi của nhân viên và lời chốt của sếp phát lần lượt, không còn mất lượt khi nhiều câu được gọi cùng lúc.
 - Thêm phòng họp kiểm điểm và khu chăm sóc động vật, tự chuyển theo nhiệm vụ: hổ, trăn, báo, voi, lợn và mèo. Mở `Cảnh đặc biệt` để chọn ngay các nhiệm vụ này.
 - Mỗi cảnh đặc biệt có kịch bản đối đáp riêng, gồm phần giao việc và phần kết, để tạo thành một tiểu phẩm hài ngắn.
+
+## v0.18: động vật, cảnh riêng, hội thoại có trí nhớ
+- animals.js: hổ, báo, mèo, lợn, voi, trăn vẽ nhiều lớp; đầu, hàm, đuôi, chân, tai, vòi, lưỡi cử động riêng; sự cố (ngáp, gầm, hắt hơi, phun nước...) bật bằng lớp inc-<tên>.
+- scene_special.js: bối cảnh riêng cho từng loài và phòng họp; animalFront() là lớp phủ (song chuồng, hàng rào, kính bể).
+- dialogue.js: sinh hội thoại từ nhiều "ngăn" (mở đầu, cặp đối đáp, sự cố, kết) + gọi lại chuyện cũ, nhớ câu đã dùng nên không lặp liền kề. Thêm nội dung bằng cách thêm câu vào DLG.

@@ -79,6 +79,14 @@ const SFX={
  error:()=>tone(180,.25,'sawtooth',.1,120),
  phone:()=>{for(let i=0;i<6;i++)tone(i%2?1400:1100,.07,'square',.05,null,i*.16)},
  resign:()=>{noise(.35,.12,'highpass',4000,1500);tone(392,.4,'triangle',.15,null,.1);tone(330,.5,'triangle',.15,null,.4)},
+ roar:()=>{tone(80,.9,'sawtooth',.2,45);noise(.9,.22,'lowpass',700,200);tone(160,.7,'sawtooth',.08,90,.05)},
+ growl:()=>{tone(70,.7,'sawtooth',.14,55);noise(.7,.12,'lowpass',500,250)},
+ purr:()=>{for(let i=0;i<14;i++)tone(26+Math.random()*4,.06,'sawtooth',.07,null,i*.07);noise(1,.05,'lowpass',300)},
+ oink:()=>{tone(220,.12,'square',.1,150);tone(180,.18,'square',.09,130,.14);noise(.1,.05,'bandpass',900,600)},
+ meow:()=>{tone(520,.22,'sine',.14,900);tone(900,.3,'sine',.12,560,.2)},
+ hiss:()=>noise(.7,.16,'highpass',5500,3500),
+ trumpet:()=>{tone(330,.7,'sawtooth',.12,480);tone(480,.5,'sawtooth',.1,300,.55);noise(.4,.04,'bandpass',900,1500)},
+ splash:()=>{noise(.5,.22,'bandpass',1800,600);noise(.3,.12,'highpass',4000,2000,.1)},
  'poke-head':()=>{tone(300,.18,'sine',.3,80);noise(.06,.12,'lowpass',900)},
  'poke-body':()=>noise(.1,.12,'lowpass',600),
  'poke-legs':()=>{tone(150,.12,'square',.12,70);tone(110,.1,'square',.1,60,.1)}
@@ -132,7 +140,7 @@ const FM={A:[800,1250],E:[480,2000],I:[300,2300],O:[500,900],U:[320,800]};
 const bq=(f,q)=>{const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;return b};
 export function vowel(v,who){
  if(!ctx||v=='rest')return;voicePan(who);
- const base={boss:250,narr:170,me:115}[who]||170;
+ const base={boss:250,narr:170,me:115,x1:215,x2:135,x3:190,x4:160}[who]||170;
  if(v=='M'){withOpt({bus:'voc',v:.7},()=>tone(base,.12,'sine',.14));return}
  if(v=='F'){withOpt({bus:'voc',v:.5},()=>noise(.09,.09,'highpass',3500));return}
  const f=FM[v];if(!f)return;const t=ctx.currentTime,o=ctx.createOscillator();o.type='sawtooth';

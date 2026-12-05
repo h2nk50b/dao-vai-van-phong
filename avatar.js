@@ -72,6 +72,11 @@ export function av(o,mood,carry=null){
   cup:`<g transform="translate(${cx0} 112)"><path d="M-7 -10h14l-2.5 16h-9z" fill="#fff" ${sw}/><path d="M7 -6q7 2 0 9" fill="none" ${sw}/><path d="M-3 -13q-3-5 0-9M3 -13q-3-5 0-9" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/></g>${hand}`,
   paper:`<g transform="translate(${cx0} 110) rotate(-8)"><rect x="-11" y="-14" width="22" height="28" fill="#fff" ${sw}/><path d="M-6 -6h12M-6 0h12M-6 6h8" stroke="#9fb3b8" stroke-width="1.6"/></g>${hand}`,
   box:`<g transform="translate(${cx0} 114)"><rect x="-13" y="-12" width="26" height="24" fill="#c9a06b" ${sw}/><path d="M-13 -4h26" stroke="#8a6a3a" stroke-width="2"/></g>${hand}`,
+  bucket:`<g transform="translate(${cx0} 114)"><path d="M-11 -8h22l-3 20h-16z" fill="#8a929b" ${sw}/><path d="M-11 -8q11 -12 22 0" fill="none" ${sw}/><path d="M-8 0h16" stroke="#fff" stroke-opacity=".3" stroke-width="2"/></g>${hand}`,
+  brush:`<g transform="translate(${cx0} 112) rotate(-20)"><rect x="-13" y="-6" width="26" height="9" rx="3" fill="#a06a3a" ${sw}/><rect x="-11" y="3" width="22" height="6" fill="#f1e0b0" ${sw}/></g>${hand}`,
+  leash:`<g transform="translate(${cx0} 112)"><path d="M0 -14q-14 6-8 18q8 6 12-2" fill="none" stroke="#c9302c" stroke-width="3.4" stroke-linecap="round"/><circle cx="4" cy="-14" r="2.8" fill="#e8b93a" ${S(1.4)}/></g>${hand}`,
+  shears:`<g transform="translate(${cx0} 112) rotate(-18)"><path d="M-12 10L0 -10M12 10L0 -10" stroke="#8a929b" stroke-width="4.4" stroke-linecap="round"/><circle cx="-12" cy="11" r="3.4" fill="none" ${S(2)}/><circle cx="12" cy="11" r="3.4" fill="none" ${S(2)}/></g>${hand}`,
+  folder:`<g transform="translate(${cx0} 112) rotate(-6)"><rect x="-11" y="-13" width="22" height="26" fill="#e8b93a" ${sw}/><path d="M-6 -4h12M-6 2h12M-6 8h8" stroke="#8a6a1a" stroke-width="1.6"/></g>${hand}`,
   letter:`<g transform="translate(${cx0} 112) rotate(-6)"><rect x="-10" y="-13" width="20" height="26" fill="#fffef6" ${sw}/><circle cx="0" cy="2" r="4" fill="#d6322f"/></g>${hand}`
  })[carry]||'';
  const gl=o.gl?`<g fill="#fff" fill-opacity=".22" stroke="${L}" stroke-width="2"><circle cx="52" cy="47" r="8"/><circle cx="68" cy="47" r="8"/><path d="M44 46L39 45M76 46L81 45" fill="none" stroke-linecap="round"/></g><path d="M47 43l3-2.4M63 43l3-2.4" stroke="#fff" stroke-width="1.6" opacity=".8" stroke-linecap="round"/>`:'';

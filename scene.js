@@ -1,8 +1,10 @@
 // Cảnh văn phòng rộng 800x400. scene(h,t): nền tĩnh (giờ, chồng giấy). stfx(): lớp hiệu ứng trạm. deskfront(): mặt trước bàn sếp.
+import {animalScene,meetingScene,animalFront} from './scene_special.js';
+export {animalFront};
 const L='#1b2a41';
-export function scene(h,t,place='office'){
+export function scene(h,t,place='office',kind=''){
  if(place==='meeting')return meetingScene();
- if(place==='animal')return animalScene();
+ if(place==='animal')return animalScene(kind);
  const night=h>=17,sky=h<10?'#bfe3f2':h<15?'#8fd0ee':h<17?'#f6c58a':'#26335f',p=Math.min(1,Math.max(0,(h-8)/9));
  const win=(id,x,y,w,hh)=>{
   const k=w/130,sx=x+12+p*(w-24),sy=y+hh-14-Math.sin(p*Math.PI)*(hh-44);
@@ -51,27 +53,6 @@ export function scene(h,t,place='office'){
  </svg>`;
 }
 
-function meetingScene(){
- return `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
- <rect width="800" height="300" fill="#dce8e6"/><rect y="300" width="800" height="100" fill="#4d7775"/>
- <rect x="42" y="42" width="212" height="106" rx="4" fill="#f4f4f0" stroke="${L}" stroke-width="4"/><text x="148" y="86" text-anchor="middle" font-size="20" font-weight="800" fill="${L}">KIỂM ĐIỂM</text><path d="M76 108h144M76 126h100" stroke="#d6322f" stroke-width="5"/>
- <rect x="556" y="48" width="174" height="94" rx="8" fill="#3b73c4" stroke="${L}" stroke-width="4"/><rect x="570" y="62" width="146" height="66" fill="#8fd0ee"/><path d="M570 113l38-30 27 20 31-35 50 45" fill="none" stroke="#fff" stroke-width="5"/>
- <ellipse cx="400" cy="276" rx="250" ry="51" fill="#8a6a4a" stroke="${L}" stroke-width="5"/><ellipse cx="400" cy="263" rx="228" ry="37" fill="#b6885c" stroke="${L}" stroke-width="3"/><path d="M260 250h280" stroke="#f4f4f0" stroke-width="4" stroke-dasharray="14 12"/>
- <g fill="#6e7f87" stroke="${L}" stroke-width="4"><path d="M173 296h58l-8 56h-42z"/><path d="M569 296h58l-8 56h-42z"/><path d="M284 306h58l-8 46h-42z"/><path d="M466 306h58l-8 46h-42z"/></g>
- <rect y="292" width="800" height="10" fill="#f4f4f0" stroke="${L}" stroke-width="2"/><text x="400" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="${L}">PHÒNG HỌP · KHÔNG AI ĐƯỢC VỀ SỚM</text>
- </svg>`;
-}
-
-function animalScene(){
- return `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
- <rect width="800" height="300" fill="#bfe3f2"/><path d="M0 184Q130 132 248 184T490 176T800 166V300H0Z" fill="#7cb36b"/><rect y="300" width="800" height="100" fill="#b99162"/>
- <rect x="40" y="50" width="186" height="122" rx="8" fill="#ffe45e" stroke="${L}" stroke-width="4"/><text x="133" y="96" text-anchor="middle" font-size="22" font-weight="800" fill="${L}">KHU CHĂM SÓC</text><text x="133" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="${L}">ĐỘNG VẬT</text>
- <g stroke="${L}" stroke-width="4"><rect x="496" y="82" width="248" height="190" rx="10" fill="#d9b36f"/><path d="M526 82v190M566 82v190M606 82v190M646 82v190M686 82v190M726 82v190"/><path d="M496 135h248M496 204h248"/></g>
- <g stroke="${L}" stroke-width="3"><ellipse cx="620" cy="222" rx="47" ry="24" fill="#f0a23b"/><circle cx="660" cy="207" r="20" fill="#f0a23b"/><path d="M610 216l14 12m5-20 14 12m-7 15 14 10"/><circle cx="666" cy="202" r="2.5" fill="${L}"/></g>
- <rect x="275" y="238" width="132" height="25" rx="5" fill="#6e5238" stroke="${L}" stroke-width="4"/><path d="M290 238v-54h101v54" fill="#9bb66b" stroke="${L}" stroke-width="4"/><path d="M310 208h60" stroke="#fff" stroke-width="5"/>
- <text x="400" y="34" text-anchor="middle" font-size="14" font-weight="800" fill="${L}">KHU CHĂM SÓC · LUÔN CÓ QUẢN THÚ ĐI CÙNG</text>
- </svg>`;
-}
 // Lớp hiệu ứng ở các trạm (giữ nguyên DOM, chỉ bật/tắt lớp "on")
 export function stfx(){
  return `<svg id="stfx" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">

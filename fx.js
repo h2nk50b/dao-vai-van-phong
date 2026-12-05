@@ -8,7 +8,7 @@ export function mount(stage){
   cv.width=W*d;cv.height=H*d;cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);P=[];
  }catch(e){cx=null}
 }
-const COL={paper:['#ffffff','#eef2f3','#ffe45e'],shard:['#e8f6ff','#9fd8f0','#ffffff'],spark:['#ffe45e','#ffffff','#ff9f1c']};
+const COL={paper:['#ffffff','#eef2f3','#ffe45e'],shard:['#e8f6ff','#9fd8f0','#ffffff'],spark:['#ffe45e','#ffffff','#ff9f1c'],water:['#9fd8f0','#cfeefa','#ffffff'],mud:['#6b4a2c','#7a5632','#5e4026']};
 export function emit(kind,x,y,n=12){
  if(!cx||calm())return;
  for(let i=0;i<n;i++){
@@ -31,6 +31,7 @@ function loop(){
   cx.fillStyle=p.c;cx.strokeStyle='#1b2a41';cx.lineWidth=1;cx.beginPath();
   if(p.k=='shard'){cx.moveTo(0,-p.w);cx.lineTo(p.w*.6,p.w*.5);cx.lineTo(-p.w*.6,p.w*.4);cx.closePath();cx.fill();cx.stroke()}
   else if(p.k=='spark'){cx.moveTo(0,-p.w);cx.lineTo(p.w*.3,0);cx.lineTo(0,p.w);cx.lineTo(-p.w*.3,0);cx.closePath();cx.fill()}
+  else if(p.k=='water'||p.k=='mud'){cx.arc(0,0,p.w*.45,0,6.28);cx.fill()}
   else cx.fillRect(-p.w/2,-p.w/3,p.w,p.w*.66);
   cx.restore();
  }
