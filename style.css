@@ -250,3 +250,39 @@ svg[data-v=rest] .v-rest,svg:not([data-v]) .v-rest,svg[data-v=A] .v-A,svg[data-v
 .inc-arch .body,.inc-hiss .body{animation:arch 2.4s ease-in-out}@keyframes arch{30%,70%{transform:scaleY(1.16) scaleX(.95)}}
 .inc-jump{animation:jmp 1.6s ease-in forwards}@keyframes jmp{40%{transform:translate(30px,-34px)}100%{transform:translate(70px,40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.pet *,#pet svg,.inc-roar,.inc-jump,.inc-steal,.inc-sprint{animation:none!important}}
+
+/* ===== Kịch bản: đạo cụ, nhân vật phụ, vác nặng, sợ hãi, đèn pin ===== */
+#props{position:absolute;inset:0;z-index:2;pointer-events:none}
+.prop{position:absolute;transform:translateX(-50%);transition:left .3s,bottom .3s}
+.prop svg{height:100%;width:auto;display:block;overflow:visible}
+#npcs{position:absolute;inset:0;z-index:2;pointer-events:none}
+.npc{position:absolute;height:40%;transform:translateX(-50%)}
+.npc svg{height:100%;width:auto;display:block}
+.stage.remote #me,.stage.remote .att{display:none}
+.prop.wobble{animation:wob .35s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes wob{from{transform:translateX(-50%) rotate(-1.6deg)}to{transform:translateX(-50%) rotate(1.6deg)}}
+.prop.fly{animation:flybat 6s linear infinite}
+@keyframes flybat{from{left:6%;bottom:72%}50%{bottom:80%}to{left:94%;bottom:68%}}
+.prop .flicker,.prop svg.flicker{animation:flick 1s steps(2) infinite}
+@keyframes flick{50%{opacity:.45}}
+.prop svg.glow{filter:drop-shadow(0 0 14px #ffe9a0)}
+.prop svg.spillv{transform-box:fill-box;transform-origin:50% 50%;transform:scale(.2)}
+.prop.grow svg.spillv{transition:transform 1.6s ease-out;transform:scale(1)}
+.prop svg.contract .sig{stroke-dasharray:90;stroke-dashoffset:90}
+.prop.signed svg.contract .sig{transition:stroke-dashoffset 1.2s;stroke-dashoffset:0}
+.prop svg.eyesv .eyesp{animation:eblink 3s infinite}
+@keyframes eblink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.prop svg.eyesv .eyesp{transform-box:fill-box;transform-origin:50% 50%}
+#emp.heavy #av svg{transform:rotate(7deg) translateY(2px);transform-origin:50% 100%}
+#emp.heavy.walking .bd,#emp.heavy.walking .hd{animation-duration:.5s}
+#emp.heavy.walking .legL,#emp.heavy.walking .legR{animation-duration:.85s}
+#emp.panting #av svg{animation:pant .5s ease-in-out infinite}
+@keyframes pant{50%{transform:scaleY(1.04) translateY(1px)}}
+#emp.scared #av svg{animation:trem .12s linear infinite}
+@keyframes trem{0%{transform:translateX(-1.2px)}50%{transform:translateX(1.2px)}100%{transform:translateX(-1.2px)}}
+#emp.running.walking .legL,#emp.running.walking .legR{animation-duration:.22s}
+#emp.running.walking .bd,#emp.running.walking .hd{animation-duration:.11s}
+#emp.running #av svg{transform:rotate(-8deg)}
+#dark{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .4s;--dx:20%;--dy:60%;--dr:150px;background:radial-gradient(circle at var(--dx) var(--dy),transparent 0,rgba(0,0,0,.2) calc(var(--dr)*.5),rgba(0,0,0,.94) var(--dr))}
+#dark.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.prop,.prop *,#emp svg{animation:none!important}}

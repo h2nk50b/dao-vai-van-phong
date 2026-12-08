@@ -4,6 +4,8 @@ import * as lip from './lipsync.js';
 const synth=typeof speechSynthesis!='undefined'?speechSynthesis:null;
 let voices=[],mode='auto',manifest={boss:{},me:{}},sid=0,curRes=null,curAudio=null,timer=0,stopLip=null;
 try{mode=localStorage.getItem('dvvp_voice')||'auto'}catch(e){}
+export const profiles={};
+export function profile(id,p){profiles[id]=p;audio.vbase[id]=Math.round((p.pitch||1)*170)}
 export function init(){
  if(synth){const l=()=>{voices=synth.getVoices()||[]};l();synth.onvoiceschanged=l}
  if(typeof fetch=='function')fetch('voice/index.json').then(r=>r.ok?r.json():null).then(j=>{if(j)manifest=Object.assign(manifest,j)}).catch(()=>{});
@@ -35,7 +37,7 @@ export function speak(who,text,mouth=()=>{},viseme=()=>{}){
   if(f){const a=new Audio('voice/'+f);curAudio=a;a.onplay=()=>{if(alive()){mouth(true,who);startLip(isFinite(a.duration)&&a.duration>0?a.duration*1000:lip.estimate(clean))}};a.onended=a.onerror=done;a.play().catch(done);return}
   if(m=='tts'&&synth&&hasVN()&&clean){
    const L=vi(),u=new SpeechSynthesisUtterance(clean);
-   u.lang='vi-VN';u.voice=(who=='me'&&L[1])?L[1]:(who=='narr'&&L[2])?L[2]:(who=='x2'&&L[1])?L[1]:L[0];u.pitch={boss:1.3,me:.7,narr:1,x1:1.2,x2:.85,x3:1.08}[who]||1;u.rate={boss:1.05,me:.95,narr:.98,x1:1.02,x2:.92,x3:1}[who]||1;
+   u.lang='vi-VN';u.voice=(who=='me'&&L[1])?L[1]:(who=='narr'&&L[2])?L[2]:(who=='x2'&&L[1])?L[1]:L[0];u.pitch=(profiles[who]&&profiles[who].pitch)||({boss:1.3,me:.7,narr:1,x1:1.2,x2:.85,x3:1.08}[who]||1);u.rate={boss:1.05,me:.95,narr:.98,x1:1.02,x2:.92,x3:1}[who]||1;
    u.onstart=()=>{if(alive()){mouth(true,who);startLip(lip.estimate(clean,u.rate))}};u.onend=u.onerror=done;
    synth.speak(u);timer=setTimeout(done,12000);return;
   }

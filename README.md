@@ -49,3 +49,7 @@ Sân khấu rộng 2:1: nhân viên đi lại giữa cửa, bàn, máy pha cà p
 - animals.js: hổ, báo, mèo, lợn, voi, trăn vẽ nhiều lớp; đầu, hàm, đuôi, chân, tai, vòi, lưỡi cử động riêng; sự cố (ngáp, gầm, hắt hơi, phun nước...) bật bằng lớp inc-<tên>.
 - scene_special.js: bối cảnh riêng cho từng loài và phòng họp; animalFront() là lớp phủ (song chuồng, hàng rào, kính bể).
 - dialogue.js: sinh hội thoại từ nhiều "ngăn" (mở đầu, cặp đối đáp, sự cố, kết) + gọi lại chuyện cũ, nhớ câu đã dùng nên không lặp liền kề. Thêm nội dung bằng cách thêm câu vào DLG.
+
+## v0.19: bộ máy kịch bản nhiệm vụ
+- engine.js chạy các bước của từng nhiệm vụ; scenarios/ chứa nhiệm vụ (thêm việc mới không cần sửa code, xem HUONG_DAN_THEM_NHIEM_VU.md); pools.js là kho hội thoại dùng chung; props.js là đạo cụ; scenes_extra.js là bối cảnh cầu thang, đường phố, nhà hoang, quán cà phê.
+- tools/kiem-tra.mjs kiểm tra kịch bản trước khi đưa lên.

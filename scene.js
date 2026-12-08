@@ -1,10 +1,12 @@
 // Cảnh văn phòng rộng 800x400. scene(h,t): nền tĩnh (giờ, chồng giấy). stfx(): lớp hiệu ứng trạm. deskfront(): mặt trước bàn sếp.
 import {animalScene,meetingScene,animalFront} from './scene_special.js';
+import {sceneExtra} from './scenes_extra.js';
 export {animalFront};
 const L='#1b2a41';
 export function scene(h,t,place='office',kind=''){
  if(place==='meeting')return meetingScene();
  if(place==='animal')return animalScene(kind);
+ if(place!=='office'){const x=sceneExtra(place,kind);if(x)return x}
  const night=h>=17,sky=h<10?'#bfe3f2':h<15?'#8fd0ee':h<17?'#f6c58a':'#26335f',p=Math.min(1,Math.max(0,(h-8)/9));
  const win=(id,x,y,w,hh)=>{
   const k=w/130,sx=x+12+p*(w-24),sy=y+hh-14-Math.sin(p*Math.PI)*(hh-44);

@@ -79,6 +79,17 @@ const SFX={
  error:()=>tone(180,.25,'sawtooth',.1,120),
  phone:()=>{for(let i=0;i<6;i++)tone(i%2?1400:1100,.07,'square',.05,null,i*.16)},
  resign:()=>{noise(.35,.12,'highpass',4000,1500);tone(392,.4,'triangle',.15,null,.1);tone(330,.5,'triangle',.15,null,.4)},
+ laugh:()=>{[0,.18,.36,.52,.68].forEach((t,i)=>setTimeout(()=>vowel(i%2?'E':'A','me'),t*1000))},
+ pant:()=>{for(let i=0;i<3;i++){noise(.22,.14,'bandpass',1100,500,i*.5);noise(.2,.1,'bandpass',800,1400,i*.5+.25)}},
+ scream:()=>{tone(700,.9,'sawtooth',.16,1500);tone(1050,.9,'square',.06,1800,.02);noise(.8,.08,'bandpass',2400,3600)},
+ creak:()=>{tone(140,.9,'sawtooth',.06,320);noise(.9,.05,'bandpass',500,1200)},
+ wind:()=>noise(1.8,.1,'bandpass',400,1100),
+ owl:()=>{tone(420,.3,'sine',.1,380);tone(390,.4,'sine',.1,340,.4)},
+ thud:()=>{tone(80,.2,'sine',.45,40);noise(.12,.25,'lowpass',500)},
+ knock:()=>{[0,.18,.36].forEach(t=>{tone(180,.07,'square',.2,90,t);noise(.05,.15,'lowpass',700,null,t)})},
+ bulb:()=>{tone(1800,.08,'square',.06);noise(.1,.1,'highpass',3500,null,.1);tone(300,.3,'sine',.12,700,.3)},
+ ladder:()=>{noise(.15,.12,'highpass',2000);tone(800,.12,'triangle',.08,500,.05)},
+ grunt:()=>{tone(110,.25,'sawtooth',.12,75);noise(.2,.08,'lowpass',500)},
  roar:()=>{tone(80,.9,'sawtooth',.2,45);noise(.9,.22,'lowpass',700,200);tone(160,.7,'sawtooth',.08,90,.05)},
  growl:()=>{tone(70,.7,'sawtooth',.14,55);noise(.7,.12,'lowpass',500,250)},
  purr:()=>{for(let i=0;i<14;i++)tone(26+Math.random()*4,.06,'sawtooth',.07,null,i*.07);noise(1,.05,'lowpass',300)},
@@ -138,9 +149,10 @@ export function setMood(m){if(m&&CH[m]&&m!==mood){mood=m;if(timer)music(true)}el
 // ---- Giọng "ú ớ" theo nguyên âm (bộ lọc formant) và tiếng thử loa ----
 const FM={A:[800,1250],E:[480,2000],I:[300,2300],O:[500,900],U:[320,800]};
 const bq=(f,q)=>{const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;return b};
+export const vbase={};
 export function vowel(v,who){
  if(!ctx||v=='rest')return;voicePan(who);
- const base={boss:250,narr:170,me:115,x1:215,x2:135,x3:190,x4:160}[who]||170;
+ const base=vbase[who]||{boss:250,narr:170,me:115,x1:215,x2:135,x3:190,x4:160}[who]||170;
  if(v=='M'){withOpt({bus:'voc',v:.7},()=>tone(base,.12,'sine',.14));return}
  if(v=='F'){withOpt({bus:'voc',v:.5},()=>noise(.09,.09,'highpass',3500));return}
  const f=FM[v];if(!f)return;const t=ctx.currentTime,o=ctx.createOscillator();o.type='sawtooth';
