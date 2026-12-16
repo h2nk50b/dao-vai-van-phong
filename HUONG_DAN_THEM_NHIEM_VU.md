@@ -1,11 +1,11 @@
 # Thêm nhiệm vụ mới (không phải sửa code)
 
-Mỗi nhiệm vụ là **một khối dữ liệu** trong thư mục `scenarios/`. Game tự đọc, tự đưa vào danh sách việc và vào menu "Cảnh đặc biệt".
+Mỗi nhiệm vụ là **một khối dữ liệu** trong các file `kb-*.js` (kb = kịch bản) nằm **cùng chỗ với `index.html`, không dùng thư mục con** (để tải lên GitHub không bị mất). Game tự đọc, tự đưa vào danh sách việc và vào menu "Cảnh đặc biệt".
 
 ## Cách thêm trong 3 bước
-1. Mở `scenarios/van-phong.js` (việc trong văn phòng) hoặc `scenarios/ngoai-duong.js` (việc ngoài đường), sao chép một khối nhiệm vụ có sẵn rồi dán xuống dưới, **đổi `id` và `title`**.
-   Muốn tạo file riêng: tạo `scenarios/ten-moi.js` (bắt đầu bằng `export default [` và kết thúc bằng `];`) rồi thêm tên file vào `scenarios/danh-sach.js`.
-2. (Tùy chọn, nếu có Node) chạy `node tools/kiem-tra.mjs`. Công cụ báo lỗi thiếu `id`, sai tên bước, kho thoại hoặc đạo cụ không tồn tại.
+1. Mở `kb-van-phong.js` (việc trong văn phòng), `kb-viec-nho.js` (việc nhỏ) hoặc `kb-ngoai-duong.js` (việc ngoài đường), sao chép một khối nhiệm vụ có sẵn rồi dán xuống dưới, **đổi `id` và `title`**.
+   Muốn tạo file riêng: tạo `kb-ten-moi.js` (bắt đầu bằng `export default [` và kết thúc bằng `];`) rồi thêm tên file vào `kb-danh-sach.js`.
+2. (Tùy chọn, nếu có Node) chạy `node kiem-tra.mjs`. Công cụ báo lỗi thiếu `id`, sai tên bước, kho thoại hoặc đạo cụ không tồn tại.
 3. Đưa file lên GitHub. Xong. Không phải sửa `main.js`.
 
 Một file lỗi chỉ làm mất file đó, không làm hỏng cả game (lỗi hiện trong Console của trình duyệt).
@@ -57,3 +57,25 @@ Một file lỗi chỉ làm mất file đó, không làm hỏng cả game (lỗi
 
 ## Việc cũ trong `data.js`
 Các việc cũ vẫn chạy và **tự được dựng thành kịch bản có diễn tiến** (đi tới trạm, làm việc, cầm đồ, vác nặng thì nghỉ giữa đường, nói qua lại, đôi khi bị bắt làm lại). Muốn một việc cũ có kịch bản riêng: viết một kịch bản mới với tên tương tự rồi xóa việc cũ khỏi `data.js`.
+
+## Thay thế việc cũ
+Thêm `replaces:['Tên việc cũ trong data.js']` vào kịch bản (hoặc đặt `title` trùng đúng tên việc cũ). Game tự bỏ việc cũ và dùng kịch bản mới, không bị hai việc trùng nhau.
+
+## Kịch bản tương tác (nút bấm, đơn nghỉ việc, chạm nhân vật...)
+Cùng định dạng, nhưng thay `title`/`cost` bằng `trigger`. File mẫu: `kb-tuong-tac.js`. Mỗi trigger có thể có nhiều kịch bản, game chọn ngẫu nhiên và không lặp liền kề.
+| trigger | Khi nào chạy |
+|---|---|
+| `banh-ve` | bấm "Vẽ bánh" |
+| `nghi-ngoi` | bấm "Cho nghỉ 5 phút" |
+| `resign` | nhân viên nộp đơn xin nghỉ việc |
+| `poke-head` `poke-body` `poke-legs` | chạm vào đầu, thân, chân nhân vật |
+| `ngay-moi` `het-ngay` | đầu và cuối ngày làm việc |
+
+Điều kiện chọn kịch bản: `when:{wd:[0], loy:[70,100], mad:[60,100], lies:[0,3], brokeN:[1,99]}` (tùy chọn). `{lies}` `{td}` `{broke}` `{bye}` dùng được trong lời thoại.
+
+Bước dành cho đơn nghỉ việc: `letter` (hiện lá đơn, lý do lấy từ `vars.reason`), `stamp` (đóng dấu), `resolve` (kết thúc: `kind:'reject'` xé đơn, `'delay'` gác lại, `'soft'` xoa dịu kèm `fx`). Trong `choice`, thêm `letter:true` để lá đơn hiện cùng các nút lựa chọn.
+
+Kịch bản có `vars:{reason:[...]}`: mỗi lần chạy game chọn ngẫu nhiên một giá trị, dùng ở `{reason}`. Thêm lý do nghỉ việc hài hước chỉ cần thêm vào danh sách này.
+
+## Thoại sau lựa chọn của sự kiện
+`kb-su-kien.js`: khóa `'mã-sự-kiện:số-thứ-tự-lựa-chọn'` (ví dụ `'raise:1'`). Lựa chọn nào chưa có khóa thì game dùng kho `after_good`, `after_bad`, `after_neutral` trong `pools.js`.

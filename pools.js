@@ -899,5 +899,131 @@ export default {
     "tired"
    ]
   ]
+ ],
+ "after_good": [
+  [
+   [
+    "boss",
+    "Em cảm ơn sếp, em thật sự xúc động ạ.",
+    "smile"
+   ],
+   [
+    "me",
+    "Đừng nói lung tung, về làm việc đi."
+   ],
+   [
+    "boss",
+    "Dạ vâng ạ!",
+    "smile"
+   ]
+  ],
+  [
+   [
+    "boss",
+    "Sếp tốt quá, em biết ơn lắm.",
+    "smile"
+   ],
+   [
+    "me",
+    "Tôi chỉ làm việc đúng thôi."
+   ],
+   [
+    "boss",
+    "Dạ, đúng ạ. Sếp làm đúng.",
+    "smile"
+   ]
+  ],
+  [
+   [
+    "boss",
+    "Lần đầu tiên em thấy sếp như vậy. Em muốn khóc ạ.",
+    "smile"
+   ],
+   [
+    "me",
+    "Đừng khóc. Khóc mất giờ làm việc."
+   ]
+  ]
+ ],
+ "after_bad": [
+  [
+   [
+    "boss",
+    "Dạ... em hiểu rồi ạ.",
+    "tired"
+   ],
+   [
+    "me",
+    "Anh hiểu là tốt. Đừng hỏi thêm."
+   ],
+   [
+    "boss",
+    "Dạ, em không dám ạ.",
+    "cry"
+   ]
+  ],
+  [
+   [
+    "boss",
+    "Sếp ơi, em chỉ muốn nói là...",
+    "tired"
+   ],
+   [
+    "me",
+    "Nói gì? Nhanh lên."
+   ],
+   [
+    "boss",
+    "...Không có gì ạ. Em đi làm.",
+    "cry"
+   ]
+  ],
+  [
+   [
+    "boss",
+    "Em xin phép ghi vào sổ tay ạ.",
+    "tired"
+   ],
+   [
+    "me",
+    "Sổ tay nào?"
+   ],
+   [
+    "boss",
+    "Sổ \"những điều em sẽ kể cho con cháu nghe\" ạ.",
+    "cry"
+   ]
+  ]
+ ],
+ "after_neutral": [
+  [
+   [
+    "boss",
+    "Dạ, em nghe rõ rồi ạ."
+   ],
+   [
+    "me",
+    "Tốt, tiếp tục đi."
+   ],
+   [
+    "boss",
+    "Dạ vâng ạ."
+   ]
+  ],
+  [
+   [
+    "boss",
+    "Vậy là xong chuyện này ạ?"
+   ],
+   [
+    "me",
+    "Xong. Còn chuyện tiếp theo, tôi đang nghĩ."
+   ],
+   [
+    "boss",
+    "Dạ... em chuẩn bị tinh thần ạ.",
+    "tired"
+   ]
+  ]
  ]
 };

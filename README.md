@@ -51,5 +51,8 @@ Sân khấu rộng 2:1: nhân viên đi lại giữa cửa, bàn, máy pha cà p
 - dialogue.js: sinh hội thoại từ nhiều "ngăn" (mở đầu, cặp đối đáp, sự cố, kết) + gọi lại chuyện cũ, nhớ câu đã dùng nên không lặp liền kề. Thêm nội dung bằng cách thêm câu vào DLG.
 
 ## v0.19: bộ máy kịch bản nhiệm vụ
-- engine.js chạy các bước của từng nhiệm vụ; scenarios/ chứa nhiệm vụ (thêm việc mới không cần sửa code, xem HUONG_DAN_THEM_NHIEM_VU.md); pools.js là kho hội thoại dùng chung; props.js là đạo cụ; scenes_extra.js là bối cảnh cầu thang, đường phố, nhà hoang, quán cà phê.
-- tools/kiem-tra.mjs kiểm tra kịch bản trước khi đưa lên.
+- engine.js chạy các bước của từng nhiệm vụ; các file kb-*.js chứa nhiệm vụ (thêm việc mới không cần sửa code, xem HUONG_DAN_THEM_NHIEM_VU.md); pools.js là kho hội thoại dùng chung; props.js là đạo cụ; scenes_extra.js là bối cảnh cầu thang, đường phố, nhà hoang, quán cà phê.
+- kiem-tra.mjs kiểm tra kịch bản trước khi đưa lên.
+
+## v0.20
+Vẽ bánh (8 kiểu, có đồng nghiệp, có twist), cho nghỉ, đơn xin nghỉ việc (20 lý do, 5 cách xử lý), chạm nhân vật, đầu/cuối ngày đều là kịch bản trong kb-tuong-tac.js. Việc sửa máy in, pha cà phê, rót trà, photo rồi xé, tìm file nằm trong kb-viec-nho.js. Mọi file kịch bản để phẳng, không thư mục con.

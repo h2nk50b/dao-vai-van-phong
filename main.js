@@ -2,8 +2,9 @@ import {OPT,LAB,ROLES,POOL,OKS,MAD,FOLLOWUPS,LEAVE,DAYS,SCHEDULE,BYE,SPECIAL_DIA
 import {av,parse,esc,gaze} from './avatar.js';
 import {scene,stfx,deskfront,animalFront} from './scene.js';
 import {petSVG} from './animals.js';
-import {gen,newMem} from './dialogue.js';
-import {createEngine,legacyScenario,scenarioToTask,resolveLines} from './engine.js';
+import {gen,newMem,fresh} from './dialogue.js';
+import {createEngine,legacyScenario,scenarioToTask,resolveLines,condOK} from './engine.js';
+import TALK from './kb-su-kien.js';
 import {propSVG} from './props.js';
 import {EVENTS} from './events.js';
 import * as audio from './audio.js';
@@ -67,7 +68,7 @@ function start(fresh=true){
  setTimeout(()=>{syncAudio();if(voice.getMode()=='babble'&&!voice.hasVN())log('Máy chưa có giọng tiếng Việt nên nhân vật đang nói "ú ớ". Hãy thêm giọng tiếng Việt trong phần cài đặt Văn bản sang giọng nói (tùy máy) để nghe nói thật.',1)},900);
  if(G.mad>=100){place('desk');resign()}
  else if(G.hour>=17){place('desk');endDay()}
- else if(fresh){arriveWork();say('Dạ, chào '+S.role.toLowerCase()+'. Hôm nay em làm gì ạ?')}
+ else if(fresh){arriveWork().then(()=>{if((INTERACT['ngay-moi']||[]).length)runInteraction('ngay-moi');else say('Dạ, chào '+S.role.toLowerCase()+'. Hôm nay em làm gì ạ?')})}
  else{place('desk');say('Dạ, sếp quay lại rồi ạ. Em vẫn ở đây...')}
 }
 function deal(){
@@ -177,7 +178,8 @@ async function walk(name,id,o={}){
  e.classList.remove('walking');$('#av').classList.remove('flip');at=name;return true;
 }
 const fxOn=(st,on)=>{const g=document.querySelector('#fx-'+st);if(g)g.classList.toggle('on',on)};
-async function choreo(t,line,broke){
+async function choreo(t,line,broke){running++;try{return await choreoInner(t,line,broke)}finally{running--}}
+async function choreoInner(t,line,broke){
  if(t[8])return runScenarioTask(t,line,broke);
  if(G.location!=='office')return specialChoreo(t,line,broke);
  return runScenarioTask(t,line,broke);
@@ -329,17 +331,27 @@ function statOp(f){
  for(const k of ['en','mad','loy','con'])if(f[k])G[k]=clamp(G[k]+f[k]);
  if(f.pow)G.pow=Math.max(0,G.pow+f.pow);if(f.bud)G.bud+=f.bud;if(f.lies)G.lies+=f.lies;draw();
 }
-function chooseOp(prompt,labels){
- return new Promise(r=>{chRes=r;const was=busy;busy=true;
-  $('#m').innerHTML=`<div class="modal sheet"><div class="paper"><h2>${esc(prompt||'Bạn quyết định thế nào?')}</h2>${labels.map((l,i)=>`<button class="go alt choice" onclick="pickChoice(${i})">${esc(l)}</button>`).join('')}</div></div>`;
-  audio.sfx('event');chRes=i=>{busy=was;$('#m').innerHTML='';r(i)}});
+const letterInner=()=>`<h2>ĐƠN XIN NGHỈ VIỆC</h2><p>Kính gửi ${S.role} ${esc(S.me.name)},</p><p>Tôi, <b>${esc(S.boss.name)}</b>, xin nghỉ việc vì: <i>${esc(curVars.reason||'')}</i></p><p style="text-align:right">Ký tên: ${esc(S.boss.name)} (đã khóc)</p>`;
+const letterModal2=()=>`<div class="modal sheet"><div class="paper">${letterInner()}</div></div>`;
+function chooseOp(prompt,labels,o){
+ return new Promise(r=>{const was=busy;busy=true;const L=o&&o.letter;
+  $('#m').innerHTML=`<div class="modal sheet"><div class="paper">${L?letterInner():`<h2>${esc(prompt||'Bạn quyết định thế nào?')}</h2>`}${labels.map((l,i)=>`<button class="go alt choice" onclick="pickChoice(${i})">${esc(l)}</button>`).join('')}</div></div>`;
+  audio.sfx('event');chRes=i=>{busy=was;$('#m').innerHTML=L?letterModal2():'';r(i)}});
+}
+function letterOp(s){if(s.show)$('#m').innerHTML=letterModal2();else if(s.hide)$('#m').innerHTML=''}
+async function stampOp(s){audio.sfx('stamp');document.querySelector('.paper')?.insertAdjacentHTML?.('beforeend','<div class="stamp">'+esc(s.text||'KHÔNG DUYỆT')+'</div>');await sleep(1000)}
+function resolveOp(s){
+ if(s.kind==='reject'){G.rej++;G.loy=clamp(G.loy-4);G.con=clamp(G.con-3);G.mad=55;G.en=Math.max(15,G.en-10);G.pow+=40;log(`Bạn xé đơn xin nghỉ việc lần thứ ${G.rej}. Tăng KPI cho ${S.boss.name}.`,1)}
+ else if(s.kind==='delay'){G.rej++;G.loy=clamp(G.loy-5);G.con=clamp(G.con-2);G.mad=62;G.pow+=25;log(`Bạn gác đơn của ${S.boss.name}: "đi công tác, về rồi xem xét sau". Không ai biết bao giờ.`,1)}
+ else{statOp(s.fx||{});if(G.mad>=100)G.mad=60;log(`Bạn xoa dịu ${S.boss.name}, đơn nghỉ việc được rút lại.`)}
+ busy=false;$('#m').innerHTML='';audio.sfx(s.kind==='soft'?'relief':'sniff');draw();deal();
 }
 function pickChoice(i){const r=chRes;chRes=null;if(r)r(i)}
 async function waitIdle(id){for(let n=0;n<60&&speaking&&id===cid;n++)await sleep(120)}
 const HOST={
  dead:id=>id!==cid,warn:m=>console.warn(m),
- ctx:c=>({boss:S.boss.name,me:S.me.name,role:S.role.toLowerCase(),item:c.item,vars:c.vars,sc:c.sc,mem:c.mem,idx:c.idx,mad:G.mad,loy:G.loy,broke:c.broke,station:c.sc&&c.sc.station}),
- state:c=>({mad:G.mad,loy:G.loy,con:G.con,en:G.en,pow:G.pow,bud:G.bud,hour:G.hour,wd:wd(),rej:G.rej,day:G.day,td:G.td,broke:!!c.broke,wasBroke:!!c.wasBroke,...(c.flags||{})}),
+ ctx:c=>({boss:S.boss.name,me:S.me.name,role:S.role.toLowerCase(),item:c.item,vars:{td:G.td,broke:G.broke,rej:G.rej,lies:G.lies,bye:byeLine,...(c.vars||{})},sc:c.sc,mem:c.mem,idx:c.idx,mad:G.mad,loy:G.loy,broke:c.broke,station:c.sc&&c.sc.station}),
+ state:c=>({lies:G.lies,brokeN:G.broke,mad:G.mad,loy:G.loy,con:G.con,en:G.en,pow:G.pow,bud:G.bud,hour:G.hour,wd:wd(),rej:G.rej,day:G.day,td:G.td,broke:!!c.broke,wasBroke:!!c.wasBroke,...(c.flags||{})}),
  setScene,placeAt,go,
  carry:it=>{carry=it;renderEmp()},heavy:setHeavy,scare:setScare,
  rest:async(ms,id)=>{audio.sfx('pant');emote('tired',ms);$('#emp').classList.add('panting');await sleep(ms);$('#emp').classList.remove('panting');return id===cid},
@@ -350,7 +362,7 @@ const HOST={
  sfx:(n,pan)=>{if(pan!==undefined)audio.setPan(pan);audio.sfx(n)},
  fxop:fxOp,wait:async(ms,id)=>{await sleep(ms);return id===cid},stat:statOp,log:(t,b)=>log(t,b),
  dark:s=>{$('#dark').classList.toggle('on',!!s.on);clearInterval(darkT);if(s.on){$('#dark').style.setProperty('--dr',(s.r||150)+'px');darkT=setInterval(()=>{$('#dark').style.setProperty('--dx',curPct()+'%');$('#dark').style.setProperty('--dy',(100-emB-24)+'%')},50)}},
- choose:chooseOp,
+ choose:chooseOp,letter:letterOp,stamp:stampOp,resolve:resolveOp,
  brk:async c=>{breakFx();carry=null;renderEmp();await playDialog([['boss',`Em xin lỗi sếp, ${c.item} bị hỏng mất rồi ạ...`,'shock'],['me','Hỏng là hỏng. Trừ lương.']])}
 };
 const engine=createEngine(HOST);
@@ -366,17 +378,56 @@ async function runScenarioTask(t,line,broke){
 }
 async function loadScenarios(){
  try{
-  const list=(await import('./scenarios/danh-sach.js')).default;
+  const list=(await import('./kb-danh-sach.js')).default;
   for(const f of list){
-   try{const mod=await import('./scenarios/'+f);
+   try{const mod=await import('./'+f);
     for(const sc of mod.default){
-     if(!sc||!sc.id||!sc.title||!Array.isArray(sc.steps)){console.warn('Bỏ qua kịch bản thiếu id/title/steps trong',f);continue}
+     if(!sc||!sc.id||!Array.isArray(sc.steps)){console.warn('Bỏ qua kịch bản thiếu id/steps trong',f);continue}
+     if(sc.trigger){(INTERACT[sc.trigger]=INTERACT[sc.trigger]||[]).push(sc);continue}
+     if(!sc.title){console.warn('Bỏ qua kịch bản thiếu title:',sc.id);continue}
      if(POOL.some(t=>t[8]&&t[8].id===sc.id))continue;
+     for(const nm of [sc.title,...(sc.replaces||[])]){const k=POOL.findIndex(t=>!t[8]&&t[0]===nm);if(k>=0)POOL.splice(k,1)}
      POOL.push(scenarioToTask(sc));
     }
    }catch(e){console.warn('Không đọc được kịch bản',f,e.message)}
   }
- }catch(e){console.warn('Không tìm thấy scenarios/danh-sach.js',e.message)}
+ }catch(e){console.warn('Không tìm thấy kb-danh-sach.js',e.message)}
+}
+const INTERACT={};let curVars={},running=0,resigning2=false;
+async function runInteraction(trigger,o={}){
+ const L=(INTERACT[trigger]||[]).filter(sc=>condOK(sc.when,HOST.state({})));
+ if(!L.length)return false;
+ const mem=G.dlg=G.dlg||newMem(),sc=fresh(L,'ix:'+trigger,mem);
+ const id=o.owner?++cid:cid;
+ if(o.owner)resetStage();
+ const ctx={id,sc,flags:{},mem,vars:pickVars(sc),item:''};curVars=ctx.vars;
+ let r=true;try{r=await engine.run(sc.steps,ctx)}catch(e){console.warn('Lỗi kịch bản',sc.id,e)}
+ if(o.owner&&id===cid){resetStage();setScene('office');carry=null;renderEmp();placeAt(POS.desk,20)}
+ return r!==false;
+}
+function lie(){
+ if(!G||busy)return;
+ if(running>0){log('Nhân viên đang bận làm việc, đợi xong rồi hãy hứa nhé.');audio.sfx('error');return}
+ if(!(INTERACT['banh-ve']||[]).length)return lieOld();
+ audio.sfx('lie');busy=true;
+ runInteraction('banh-ve',{owner:true}).catch(e=>console.warn(e)).finally(()=>{busy=false;draw();deal();check()});
+}
+function rest(){
+ if(!G||busy)return;
+ if(running>0){log('Nhân viên đang bận làm việc, đợi xong rồi hãy cho nghỉ nhé.');audio.sfx('error');return}
+ if(!(INTERACT['nghi-ngoi']||[]).length)return restOld();
+ audio.sfx('relief');busy=true;
+ runInteraction('nghi-ngoi',{owner:true}).catch(e=>console.warn(e)).finally(()=>{busy=false;draw();deal()});
+}
+async function resign(){
+ if(resigning2)return;
+ if(!(INTERACT.resign||[]).length)return resignOld();
+ resigning2=true;busy=true;carry='letter';
+ audio.sfx('resign');audio.sfx('sob');fx.flash($('#stg'));fx.shake($('#stg'),300);draw('cry');
+ try{await runInteraction('resign',{owner:true})}catch(e){console.warn(e)}
+ finally{resigning2=false;busy=false;$('#m').innerHTML=''}
+ if(G.mad>=100)G.mad=60;
+ draw();deal();check();
 }
 
 async function arriveWork(){
@@ -422,8 +473,8 @@ function actSpecial(i){
  const task=POOL.filter(t=>t[6])[i];
  closeSpecials();actTask(task);
 }
-function lie(){if(!G||busy)return;audio.sfx('lie');G.lies++;G.mad=Math.max(0,G.mad-30);G.loy=clamp(G.loy+(G.lies>5?-3:2));G.con=clamp(G.con-3);log('Bạn hứa: "Tháng sau anh được thăng chức." Không có thật.');say('Cố gắng lên, tháng sau tôi sẽ đề bạt anh.','me');say('Thật không ạ? Em tin sếp!');draw();emote('smile',2200)}
-function rest(){if(!G||busy)return;audio.sfx('relief');G.en=Math.min(100,G.en+30);G.pow=Math.max(0,G.pow-10);G.loy=clamp(G.loy+2);G.con=clamp(G.con+2);log('Cho nghỉ 5 phút. Quyền lực -10 vì quá nhân từ.');say('Nghỉ năm phút đi, đừng nói tôi không nhân từ.','me');say('Cảm ơn sếp... nhưng chỉ 5 phút thôi à?');draw();emote('smile',1800)}
+function lieOld(){if(!G||busy)return;audio.sfx('lie');G.lies++;G.mad=Math.max(0,G.mad-30);G.loy=clamp(G.loy+(G.lies>5?-3:2));G.con=clamp(G.con-3);log('Bạn hứa: "Tháng sau anh được thăng chức." Không có thật.');say('Cố gắng lên, tháng sau tôi sẽ đề bạt anh.','me');say('Thật không ạ? Em tin sếp!');draw();emote('smile',2200)}
+function restOld(){if(!G||busy)return;audio.sfx('relief');G.en=Math.min(100,G.en+30);G.pow=Math.max(0,G.pow-10);G.loy=clamp(G.loy+2);G.con=clamp(G.con+2);log('Cho nghỉ 5 phút. Quyền lực -10 vì quá nhân từ.');say('Nghỉ năm phút đi, đừng nói tôi không nhân từ.','me');say('Cảm ơn sếp... nhưng chỉ 5 phút thôi à?');draw();emote('smile',1800)}
 
 // ---- Hết ngày / sang ngày ----
 let byeLine='';
@@ -434,12 +485,12 @@ function endDay(){
  <p>Việc đã giao: <b>${G.td}</b><br>Đồ vỡ: <b>${G.broke-s.b}</b><br>Trừ lương: <b>${(G.money-s.m).toLocaleString('vi-VN')}đ</b><br>Đơn nghỉ bị xé: <b>${G.rej-s.r}</b><br>Quyền lực: <b>+${G.pow-s.p}</b><br>Chi phí vận hành: <b>-500.000đ</b> (ngân sách còn <b>${(G.bud-500000).toLocaleString('vi-VN')}đ</b>)</p>
  <p><i>${esc(S.boss.name)}: "${esc(byeLine)}"</i></p>${fri?'<p><b>Cuối tuần:</b> sếp cũ được nghỉ 2 ngày. Bạn vẫn nhắn Zalo giao việc "đọc cho biết".</p>':''}
  <button class="go" style="font-size:16px" onclick="nextDay()">${fri?'Chốt tuần, sang tuần mới':'Sang ngày mới'}</button></div></div>`;
- dialog([['narr',`Hết ngày làm việc. Hôm nay bạn đã giao ${G.td} việc.`],['boss',byeLine]],false);
+ if((INTERACT['het-ngay']||[]).length)runInteraction('het-ngay');else dialog([['narr',`Hết ngày làm việc. Hôm nay bạn đã giao ${G.td} việc.`],['boss',byeLine]],false);
 }
 function nextDay(){
  const fri=wd()==4;G.day++;G.hour=8;G.td=0;G.fired=[];G.snap={b:G.broke,m:G.money,r:G.rej,p:G.pow};G.bud-=500000;G.evd=0;G.gap=0;G.location='office';G.loy=clamp(G.loy+(fri?6:2));G.con=clamp(G.con+(fri?4:1));if(G.bud<0){G.pow=Math.max(0,G.pow-20);log('Quỹ phòng âm tiền: quyền lực -20.',1)}
  G.en=clamp(G.en+(fri?100:55));G.mad=clamp(G.mad-(fri?40:30));busy=false;$('#m').innerHTML='';
- log(`— Tuần ${wk()} · ${DAYS[wd()].name} —`);draw();deal();arriveWork();say('Dạ, lại một ngày mới ạ...');
+ log(`— Tuần ${wk()} · ${DAYS[wd()].name} —`);draw();deal();arriveWork().then(()=>{if((INTERACT['ngay-moi']||[]).length)runInteraction('ngay-moi');else say('Dạ, lại một ngày mới ạ...')});
 }
 
 // ---- Bộ máy sự kiện ngẫu nhiên (dữ liệu ở events.js) ----
@@ -474,7 +525,11 @@ function pickEv(i){
  const nm={en:'Sức lực',mad:'Độ bực',pow:'Quyền lực',loy:'Trung thành',con:'Lương tâm',bud:'Ngân sách'};
  const delta=Object.entries(f).map(([k,v])=>nm[k]+' '+(v>0?'+':'')+(k=='bud'?v.toLocaleString('vi-VN')+'đ':v)).join(' · ');
  $('#m').innerHTML=`<div class="modal sheet"><div class="paper"><h2>${esc(fill(CUR.t))}</h2><p><b>Quyết định của bạn:</b> ${esc(fill(c[0]))}</p><p>${esc(res)}</p>${delta?`<p class="delta">${esc(delta)}</p>`:''}<button class="go" onclick="contEv()">Tiếp tục</button></div></div>`;
- dialog([['me',fill(c[0])],['narr',res]],false);
+ (async()=>{if(!await dialog([['me',fill(c[0])],['narr',res]],false))return;const key=CUR.id+':'+i,good=(f.loy||0)>0||(f.con||0)>3||(f.mad||0)<0,bad=(f.mad||0)>5||(f.loy||0)<0;
+  let L=TALK[key];
+  if(L)L=L.map(l=>[l[0],fill(l[1]),l[2]]);
+  else{const pn=good?'after_good':bad?'after_bad':'after_neutral';L=resolveLines({pool:pn,key:'ev:'+pn},{boss:S.boss.name,me:S.me.name,role:S.role.toLowerCase(),item:'',vars:{},sc:{id:'ev'},mem:(G.dlg=G.dlg||newMem()),idx:'ev'})}
+  await playDialog(L)})();
  draw();if((f.loy||0)>0||(f.mad||0)<0)emote('smile',2500);else if((f.mad||0)>8)emote('angry',2500);
 }
 function contEv(){hush();busy=false;$('#m').innerHTML='';if(G.mad>=100){resign();return}if(G.hour>=17){endDay();return}deal()}
@@ -504,7 +559,7 @@ function poke(e){
  if(busy||!G||Date.now()-lastPoke<350)return;lastPoke=Date.now();
  const a=$('#av'),r=a.getBoundingClientRect(),f=(e.clientY-r.top)/r.height,key=f<.32?'head':f<.75?'body':'legs',z=POKE[key];
  G.mad=clamp(G.mad+(z.mad||0));G.loy=clamp(G.loy+(z.loy||0));G.con=clamp(G.con+(z.con||0));G.en=clamp(G.en+(z.en||0));
- audio.sfx('poke-'+key);{const s=$('#stg').getBoundingClientRect();fx.emit('spark',e.clientX-s.left,e.clientY-s.top,8)}emote(key=='body'?'smile':'shock',key=='body'?1500:800);say(rnd(z.l));floatTxt(z.t,e.clientX,e.clientY);
+ audio.sfx('poke-'+key);{const s=$('#stg').getBoundingClientRect();fx.emit('spark',e.clientX-s.left,e.clientY-s.top,8)}emote(key=='body'?'smile':'shock',key=='body'?1500:800);if((INTERACT['poke-'+key]||[]).length)runInteraction('poke-'+key);else say(rnd(z.l));floatTxt(z.t,e.clientX,e.clientY);
  a.classList.add('poke');setTimeout(()=>a.classList.remove('poke'),400);
  draw();if(G.mad>=100)resign();
 }
@@ -534,7 +589,7 @@ function bindNotes(){
 
 // ---- Đơn xin nghỉ việc: nhân viên đi lên trình, sếp quyết định bằng lời ----
 let reasonNow='';
-async function resign(){
+async function resignOld(){
  busy=true;const id=++cid;carry='letter';draw('cry');
  audio.sfx('resign');audio.sfx('sob');fx.flash($('#stg'));fx.shake($('#stg'),300);
  say('Sếp ơi... em có chuyện muốn trình...');

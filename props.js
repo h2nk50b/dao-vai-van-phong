@@ -19,6 +19,9 @@ export const PROPS={
  bat:()=>W('0 0 70 40',`<path d="M35 22q-8-16-32-12 8 4 6 12 6-4 10 2 4-6 16 0 4-6 10-2-2-8 6-12-24-4-32 12z" fill="#15151c"/><circle cx="32" cy="22" r="1.4" fill="#e8c43a"/><circle cx="38" cy="22" r="1.4" fill="#e8c43a"/>`,'batv'),
  houseno:p=>W('0 0 80 50',`<rect x="4" y="4" width="72" height="42" rx="6" fill="#2e6aa8" ${S(3)}/><rect x="9" y="9" width="62" height="32" rx="3" fill="none" stroke="#fff" stroke-width="2"/><text x="40" y="32" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">${String(p.text||'7/13').replace(/[<>&]/g,'')}</text>`),
  sign:p=>W('0 0 200 50',`<rect x="3" y="3" width="194" height="44" rx="8" fill="#ffe45e" ${S(3)}/><text x="100" y="31" text-anchor="middle" font-size="15" font-weight="800" fill="${K}">${String(p.text||'').replace(/[<>&]/g,'')}</text>`),
+ tools:()=>W('0 0 70 40',`<path d="M8 30L34 8" stroke="#8a929b" stroke-width="7" stroke-linecap="round"/><circle cx="38" cy="6" r="7" fill="none" stroke="#8a929b" stroke-width="5"/><path d="M26 34L58 14" stroke="#c9302c" stroke-width="6" stroke-linecap="round"/><path d="M54 16L66 8" stroke="#8a929b" stroke-width="3" stroke-linecap="round"/>`),
+ envelope:()=>W('0 0 70 44',`<rect x="4" y="6" width="62" height="34" rx="3" fill="#fffef6" ${S(2.4)}/><path d="M4 8L35 28L66 8" fill="none" ${S(2.4)}/>`),
+ stool:()=>W('0 0 60 90',`<rect x="8" y="6" width="44" height="30" rx="8" fill="#d6322f" ${S(2.6)}/><rect x="6" y="40" width="48" height="10" rx="4" fill="#d6322f" ${S(2.6)}/><path d="M12 50L8 88M30 50V88M48 50L52 88" ${S(4)}/>`),
  bag:()=>W('0 0 60 70',`<path d="M14 20h32l6 44H8z" fill="#d6322f" ${S(2.4)}/><path d="M20 20q0-14 10-14t10 14" fill="none" ${S(2.6)}/>`),
  phone:()=>W('0 0 40 70',`<rect x="4" y="2" width="32" height="66" rx="6" fill="#2b3350" ${S(2.4)}/><rect x="8" y="10" width="24" height="46" fill="#8fd0ee"/><circle cx="20" cy="62" r="2.4" fill="#fff"/>`)
 };

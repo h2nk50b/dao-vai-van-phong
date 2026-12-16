@@ -76,9 +76,12 @@ export function createEngine(A){
   log:async s=>{A.log(s.text,s.bad);return true},
   dark:async s=>{A.dark(s);return true},
   checkbreak:async(s,c)=>{if(c.broke){await A.brk(c);c.broke=false;c.wasBroke=true}return true},
-  choice:async(s,c)=>{const i=await A.choose(s.prompt,s.options.map(o=>o.label));if(i==null)return false;const o=s.options[i];if(o.fx)A.stat(o.fx);return run(o.steps||[],c)},
+  choice:async(s,c)=>{const i=await A.choose(s.prompt,s.options.map(o=>o.label),s);if(i==null)return false;const o=s.options[i];if(o.fx)A.stat(o.fx);return run(o.steps||[],c)},
   if:async(s,c)=>run((condOK(s.cond,A.state(c))?s.then:s.else)||[],c),
   random:async(s,c)=>run(rnd(s.branches),c),
+  letter:async s=>{A.letter(s);return true},
+  stamp:async s=>{await A.stamp(s);return true},
+  resolve:async(s,c)=>{A.resolve(s);return true},
   flag:async(s,c)=>{(c.flags=c.flags||{})[s.set]=s.value!==false;return true},
   end:async()=>'end'
  };
@@ -95,4 +98,4 @@ export function createEngine(A){
  }
  return{run,steps:Object.keys(H)};
 }
-export const STEP_NAMES=['scene','place','walk','carry','heavy','scare','rest','act','prop','npc','say','emote','sfx','fx','wait','stat','log','dark','checkbreak','choice','if','random','flag','end'];
+export const STEP_NAMES=['scene','place','walk','carry','heavy','scare','rest','act','prop','npc','say','emote','sfx','fx','wait','stat','log','dark','checkbreak','choice','if','random','flag','letter','stamp','resolve','end'];
